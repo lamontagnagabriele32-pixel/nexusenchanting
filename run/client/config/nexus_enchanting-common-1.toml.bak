@@ -1,0 +1,203 @@
+#Combat group: Lightning Strike, Life Steal, Critical Force, Time Break, Magnetize
+[arcane]
+	# Default: 0.15
+	# Range: 0.0 ~ 1.0
+	lightningStrikeChanceLevel1 = 0.15
+	# Default: 0.25
+	# Range: 0.0 ~ 1.0
+	lightningStrikeChanceLevel2 = 0.25
+	# Default: 0.4
+	# Range: 0.0 ~ 1.0
+	lightningStrikeChanceLevel3 = 0.4
+	# Default: 30
+	# Range: 0 ~ 200
+	lightningStrikeCooldownTicks = 30
+	# Default: 0.05
+	# Range: 0.0 ~ 1.0
+	lifeStealPercentLevel1 = 0.05
+	# Default: 0.08
+	# Range: 0.0 ~ 1.0
+	lifeStealPercentLevel2 = 0.08
+	# Default: 0.12
+	# Range: 0.0 ~ 1.0
+	lifeStealPercentLevel3 = 0.12
+	# Default: 0.15
+	# Range: 0.0 ~ 2.0
+	criticalForceBonusPerLevel = 0.15
+	# Default: 30
+	# Range: 0 ~ 400
+	timeBreakDurationTicksLevel1 = 30
+	# Default: 50
+	# Range: 0 ~ 400
+	timeBreakDurationTicksLevel2 = 50
+	# Default: 80
+	# Range: 0 ~ 400
+	timeBreakDurationTicksLevel3 = 80
+	# Default: 0.2
+	# Range: 0.0 ~ 1.0
+	timeBreakChanceLevel1 = 0.2
+	# Default: 0.3
+	# Range: 0.0 ~ 1.0
+	timeBreakChanceLevel2 = 0.3
+	# Default: 0.4
+	# Range: 0.0 ~ 1.0
+	timeBreakChanceLevel3 = 0.4
+
+#Stealth/defense group: Shadow Step, Echo, Soulbound, Last Stand
+[shadow]
+	# Default: 3
+	# Range: 1 ~ 32
+	shadowStepDistanceLevel1 = 3
+	# Default: 5
+	# Range: 1 ~ 32
+	shadowStepDistanceLevel2 = 5
+	# Default: 7
+	# Range: 1 ~ 32
+	shadowStepDistanceLevel3 = 7
+	# Default: 200
+	# Range: 0 ~ 6000
+	shadowStepCooldownTicksLevel1 = 200
+	# Default: 160
+	# Range: 0 ~ 6000
+	shadowStepCooldownTicksLevel2 = 160
+	# Default: 120
+	# Range: 0 ~ 6000
+	shadowStepCooldownTicksLevel3 = 120
+	# Default: 6
+	# Range: 1 ~ 64
+	echoRangePerLevel = 6
+	# Default: 0.25
+	# Range: 0.0 ~ 1.0
+	soulboundXpKeptPerLevel = 0.25
+	# Default: 0.25
+	# Range: 0.0 ~ 1.0
+	lastStandHealthThresholdPercent = 0.25
+	# Default: 1200
+	# Range: 0 ~ 24000
+	lastStandCooldownTicks = 1200
+	# Default: 150
+	# Range: 0 ~ 2000
+	lastStandDurationTicks = 150
+
+#Movement/sustain group: Hydrodynamics, Aquatic Vision, Regeneration, Velocity
+[aquatic]
+	# Default: 0.15
+	# Range: 0.0 ~ 2.0
+	hydrodynamicsBonusPerLevel = 0.15
+	# Default: 100
+	# Range: 1 ~ 2000
+	regenerationNoDamageTicks = 100
+	# Default: 0.1
+	# Range: 0.0 ~ 2.0
+	velocityBonusPerLevel = 0.1
+
+#Ocean theme: Undertow, Tidal Step, Depthbound, Leviathan's Wake, Dredger, Abyssal Bond, Saltblood
+[ocean]
+	# Default: 0.55
+	# Range: 0.0 ~ 3.0
+	undertowPullPerLevel = 0.55
+	# Default: 0.35
+	# Range: 0.0 ~ 3.0
+	tidalStepBurstPerLevel = 0.35
+	# Default: 60
+	# Range: 0 ~ 1200
+	tidalStepCooldownTicks = 60
+	# Default: 10
+	# Range: 0 ~ 200
+	depthboundDeepThreshold = 10
+	# Default: 25
+	# Range: 0 ~ 200
+	depthboundVeryDeepThreshold = 25
+	# Default: 40
+	# Range: 0 ~ 200
+	depthboundExtremeThreshold = 40
+	# Default: 3.0
+	# Range: 0.0 ~ 16.0
+	leviathansWakeRadius = 3.0
+	# Default: 0.05
+	# Range: 0.0 ~ 2.0
+	leviathansWakeSpeedThreshold = 0.05
+	# Default: 2.0
+	# Range: 0.0 ~ 16.0
+	dredgerRadiusPerLevel = 2.0
+	# Default: 0.2
+	# Range: 0.0 ~ 1.0
+	dredgerChancePerLevel = 0.2
+	# Default: 0.9
+	# Range: 0.0 ~ 3.0
+	abyssalBondKnockbackBonus = 0.9
+	# Default: 12.0
+	# Range: 0.0 ~ 64.0
+	saltbloodRadius = 12.0
+	# Default: 100
+	# Range: 0 ~ 1200
+	saltbloodDurationTicks = 100
+
+#Nether theme: Cinderstep, Hellbound, Soulflare, Magmaheart, Infernal Recall, Pyroclasm, Ashbound
+[nether]
+	# Default: 60
+	# Range: 1 ~ 600
+	cinderstepDurationTicksPerLevel = 60
+	# Default: 2400
+	# Range: 0 ~ 24000
+	hellboundCooldownTicks = 2400
+	# Default: 100
+	# Range: 0 ~ 1200
+	hellboundImmunityTicks = 100
+	# Default: 200
+	# Range: 20 ~ 2000
+	soulflareMarkerLifetimeTicks = 200
+	# Default: 200
+	# Range: 20 ~ 2000
+	soulflarePrimedWindowTicks = 200
+	# Default: 80
+	# Range: 0 ~ 1200
+	soulflareBurnTicks = 80
+	# Default: 12.0
+	# Range: 0.0 ~ 60.0
+	magmaheartMaxHeat = 12.0
+	# Default: 0.5
+	# Range: 0.0 ~ 1.0
+	magmaheartStoreRatio = 0.5
+	# Default: 10
+	# Range: 1 ~ 60
+	infernalRecallDoubleTapWindowTicks = 10
+	# Default: 5.0
+	# Range: 1.0 ~ 50.0
+	pyroclasmMinFallDistance = 5.0
+	# Default: 100
+	# Range: 20 ~ 1200
+	ashboundDurationTicks = 100
+	# Default: 24000
+	# Range: 0 ~ 100000
+	ashboundCooldownTicks = 24000
+
+#Master switches - disable any enchantment mechanic without removing the enchantment itself
+[enabled]
+	lightningStrike = true
+	lifeSteal = true
+	criticalForce = true
+	timeBreak = true
+	magnetize = true
+	shadowStep = true
+	echo = true
+	soulbound = true
+	lastStand = true
+	hydrodynamics = true
+	aquaticVision = true
+	regeneration = true
+	velocity = true
+	undertow = true
+	tidalStep = true
+	depthbound = true
+	leviathansWake = true
+	dredger = true
+	abyssalBond = true
+	saltblood = true
+	cinderstep = true
+	hellbound = true
+	soulflare = true
+	magmaheart = true
+	infernalRecall = true
+	pyroclasm = true
+	ashbound = true

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "OEO",
+    "OOO"
+  ],
+  "key": {
+    "B": { "item": "minecraft:blaze_rod" },
+    "E": { "item": "minecraft:enchanting_table" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "id": "nexus_enchanting:nether_enchanting_table", "count": 1 }
+}

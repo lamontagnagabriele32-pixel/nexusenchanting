@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.nexus_enchanting.skulk_adaptation"
+  },
+  "supported_items": "#nexus_enchanting:enchantable/helmet",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "head"
+  ],
+  "effects": {}
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "nexus_enchanting:void_enchanting_table" } ] }
+  ]
+}

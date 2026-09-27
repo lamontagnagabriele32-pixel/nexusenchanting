@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.nexus_enchanting.critical_force"
+  },
+  "supported_items": "#nexus_enchanting:enchantable/weapons",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 3,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

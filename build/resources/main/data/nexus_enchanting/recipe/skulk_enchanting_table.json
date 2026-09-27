@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [ " E ", "OSO", "OOO" ],
+  "key": {
+    "E": { "item": "minecraft:enchanting_table" },
+    "S": { "item": "minecraft:echo_shard" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "id": "nexus_enchanting:skulk_enchanting_table", "count": 1 }
+}

@@ -1,0 +1,50 @@
+/enchant @s nexus_enchanting:hellbound
+/enchant @s nexus_enchanting:soulflare 3
+/enchant @s nexus_enchanting:magmaheart
+/enchant @s nexus_enchanting:infernal_recall
+/enchant @s nexus_enchanting:pyroclasm 3
+/effect give @s minecraft:regeneration infinite 255 true
+/effect clear @s minecraft:regeneration
+/enchant @s nexus_enchanting:ashbound
+/enchant @s nexus_enchanting:piglin_deception
+/enchant @s nexus_enchanting:hellbane 3
+/enchant @s nexus_enchanting:soul_fire_aspect 2
+/enchant @s nexus_enchanting:core_destruction
+/enchant @s nexus_enchanting:wither_protection
+/enchant @s nexus_enchanting:pyro_mending
+/effect give @s minecraft:regeneration infinite 255 true
+/effect clear @s minecraft:regeneration
+/enchant @s nexus_enchanting:hellfire 3
+/enchant @s nexus_enchanting:obsidian_aegis 3
+/nexustest chest
+/nexustest books
+/enchant @s nexus_enchanting:lightning_strike 3
+/enchant @s nexus_enchanting:undertow 3
+/time set day
+/effect give @s minecraft:night_vision infinite 255 true
+/enchant @s nexus_enchanting:tidal_step 3
+/enchant @s nexus_enchanting:depthbound
+/enchant @s nexus_enchanting:leviathans_wake
+/enchant @s nexus_enchanting:dredger 3
+/enchant @s nexus_enchanting:abyssal_bond
+/enchant @s nexus_enchanting:saltblood 1
+/effect give @s minecraft:regeneration 3 255
+/enchant @s nexus_enchanting:waterpierce 3
+/enchant @s nexus_enchanting:bubble_guard 2
+/time set 120000
+/enchant @s nexus_enchanting:depth_angler 3
+/enchant @s nexus_enchanting:upstream 2
+/enchant @s nexus_enchanting:sinking_strike 2
+/enchant @s nexus_enchanting:hydrodynamics 3
+/enchant @s nexus_enchanting:aquatic_vision 3
+/effect clear
+/enchant @s nexus_enchanting:cinderstep 3
+/enchant @s nexus_enchanting:hellbound
+/effect give @s minecraft:regeneration 3 255
+/enchant @s nexus_enchanting:hellbound
+/effect give @s minecraft:regeneration 3 255
+/effect give @s minecraft:saturation 3 255
+/enchant @s nexus_enchanting:soulflare 3
+/enchant @s nexus_enchanting:abyssal_bond
+/enchant @s nexus_enchanting:critical_force 3
+/enchant @s minecraft:sharpness 5

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "DED",
+    "OOO"
+  ],
+  "key": {
+    "C": { "item": "nexus_enchanting:ocean_crystal" },
+    "D": { "item": "minecraft:diamond" },
+    "E": { "item": "minecraft:enchanting_table" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "id": "nexus_enchanting:ocean_enchanting_table", "count": 1 }
+}

@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.nexus_enchanting.sculkstep"
+  },
+  "supported_items": "#nexus_enchanting:enchantable/boots",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 45,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 5,
+  "slots": [
+    "feet"
+  ],
+  "effects": {}
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [ " E ", "OKO", "OOO" ],
+  "key": {
+    "E": { "item": "minecraft:enchanting_table" },
+    "K": { "item": "minecraft:nether_star" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "id": "nexus_enchanting:nexus_enchanting_table", "count": 1 }
+}

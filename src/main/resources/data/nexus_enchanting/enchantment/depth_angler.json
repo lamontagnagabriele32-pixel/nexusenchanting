@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.nexus_enchanting.depth_angler"
+  },
+  "supported_items": "#nexus_enchanting:enchantable/fishing_rod",
+  "weight": 2,
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 8
+  },
+  "max_cost": {
+    "base": 35,
+    "per_level_above_first": 8
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {}
+}

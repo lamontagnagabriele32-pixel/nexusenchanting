@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.nexus_enchanting.upstream"
+  },
+  "supported_items": "#nexus_enchanting:enchantable/boots",
+  "weight": 3,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 7
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 7
+  },
+  "anvil_cost": 3,
+  "slots": [
+    "feet"
+  ],
+  "effects": {}
+}

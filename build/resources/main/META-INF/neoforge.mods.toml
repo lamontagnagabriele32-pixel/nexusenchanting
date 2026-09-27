@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="nexus_enchanting"
+version="1.0.0"
+displayName="Nexus Enchanting"
+authors="You"
+description='''Adds 15 custom enchantments across 3 specialized Enchanting Table variants (same vanilla mechanic, restricted enchantment pools), plus a Shadow Step keybind.'''
+
+[[dependencies.nexus_enchanting]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.235,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.nexus_enchanting]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
