@@ -1,3 +1,200 @@
+> **Corretto di nuovo: ogni riga ora porta la sua etichetta, non solo la prima riga di una categoria**
+>
+> Col giro precedente, una categoria con tanti incantesimi (es. Arma, 23) riempiva più righe ma
+> l'etichetta compariva solo sulla prima - le righe successive sembravano "staccate" dalla
+> categoria. Corretto: ora ogni singola riga porta all'inizio l'etichetta della sua categoria (es.
+> "Incantesimi Arma" si ripete su tutte e 3 le righe che servono per contenere i suoi 23
+> incantesimi), quindi scorrendo non c'è mai ambiguità su quale riga appartiene a quale categoria.
+> Tra una categoria e la successiva resta la riga vuota di separazione.
+>
+> **Aggiunta una riga vuota di separazione tra una categoria e l'altra**
+>
+> Dopo il tuo "fai che è a righe es: Bow / Vuoto / Chestplate / ecc": ora tra un blocco categoria e
+> il successivo c'è sempre una riga intera completamente vuota, non solo l'allineamento a inizio
+> riga di prima. Quindi scorrendo si vede: riga/e con l'etichetta e i libri di una categoria, una
+> riga vuota, poi la categoria successiva - ripetuto per tutte e 9 le categorie più il blocco
+> materiali iniziale. Verificato via calcolo che l'intero elenco (24 righe totali) resta allineato
+> dall'inizio alla fine.
+>
+> **Righe allineate: ogni blocco categoria ora riempie righe intere, niente più taglio a metà riga**
+>
+> La griglia della creativa è larga 9 caselle. Prima, un blocco (etichetta + libri di quella
+> categoria) poteva finire a metà riga, facendo iniziare l'etichetta della categoria successiva in
+> un punto a caso della riga invece che all'inizio. Corretto riempiendo ogni blocco con caselle
+> vuote "di riempimento" (un pannello di vetro senza nome visibile) fino alla fine della riga, così
+> ogni etichetta di categoria comincia sempre all'inizio di una nuova riga. Verificato via calcolo
+> che tutti i blocchi (materiali + le 9 categorie) risultano allineati a fine riga.
+>
+> **Corretto: la suddivisione per categoria va DENTRO l'unico tab, non in 9 tab separati**
+>
+> Avevo capito male la richiesta precedente e avevo creato 9 tab separati nella barra laterale
+> della creativa. Corretto: ora c'è di nuovo un solo tab "Nexus Enchanting" (cristallo + 5 tavoli +
+> tutti i 75 libri), ma dentro quel tab i libri sono raggruppati a blocchi per categoria d'uso
+> (Arma, Attrezzo, Arco, Elmo, Corazza, Stivali, Scudo, Canna da Pesca, Armatura), e prima di ogni
+> blocco compare un pannello di vetro grigio con il nome della categoria scritto sopra (in giallo
+> grassetto, es. "Incantesimi Arma") che funge da etichetta/separatore visivo - non è un oggetto
+> vero, serve solo a marcare dove inizia ogni gruppo scorrendo l'inventario creativo. Verificato di
+> nuovo che i 75 incantesimi finiscano tutti in esattamente un blocco, nessuno perso o duplicato.
+>
+> **Icone "usabile su..." sostituite con quelle che hai mandato tu, e per gli incantesimi validi su tutta l'armatura ora compaiono tutte e 4 le icone**
+>
+> - Sostituite le icone di spada, piccone, arco, elmo, corazza, stivali con le 7 texture che hai
+>   inviato (stile diamante vanilla), più una nuova icona gambali che prima non veniva usata.
+> - Per i 3 incantesimi davvero validi su qualsiasi pezzo di armatura (Soulbound, Nexus Resonance,
+>   Ashbound — unici con il tag reale #minecraft:enchantable/armor) ora compaiono tutte e 4 le
+>   icone insieme (elmo+corazza+gambali+stivali) invece di una sola a rappresentare le altre. Gli
+>   altri incantesimi che la tua mod elenca come "corazza" restano con la sola icona corazza: ho
+>   controllato il tag reale (#minecraft:enchantable/chest_armor) ed è davvero solo quel pezzo, non
+>   tutta l'armatura — mostrare 4 icone lì sarebbe stato sbagliato.
+> - Scudo e canna da pesca restano con l'icona precedente (non sostituite in questo giro, non
+>   incluse tra le immagini inviate).
+>
+> **Icona "usabile su..." spostata dentro il tooltip: ora accanto al nome dell'incantesimo, e icone poco chiare ridisegnate**
+>
+> Segnalato che alcune icone non si riconoscevano bene e che il formato voluto era "{nome incantesimo} {icona}". Fatto così:
+> - L'icona non è più un badge separato sopra lo slot dell'oggetto: ora è un piccolo simbolo scritto
+>   subito dopo il nome, sulla stessa riga del tooltip (es. "Vibrant Mark V [icona spada]") — tecnica
+>   standard di Minecraft per inserire piccole immagini dentro al testo (un font bitmap personalizzato,
+>   un carattere per categoria), non un disegno sopra lo slot. Essendo testo, è sempre nitido a
+>   qualsiasi dimensione, a differenza delle versioni precedenti.
+> - Funziona automaticamente sia sui libri incantati sia sull'arma/attrezzo/armatura vera una volta
+>   incantata, perché in entrambi i casi il nome compare nel tooltip — nessuna registrazione speciale
+>   necessaria.
+> - Ridisegnate le 4 icone meno chiare: piccone (ora si vede testa+manico, non solo una riga),
+>   corazza (ora ha una forma da gilet/busto riconoscibile, non più un bicchiere), arco (arco+corda+
+>   freccia visibili) e canna da pesca (asta più spessa + lenza + galleggiante rosso/bianco).
+> - Rimosso il precedente overlay a schermo (IItemDecorator) e la sua registrazione, non più
+>   necessari con questo approccio.
+>
+> **Icona "usabile su..." di nuovo rifatta: tornata all'overlay a schermo, ma ora si vede anche sull'arma/oggetto incantato**
+>
+> Avevi segnalato due problemi con l'approccio precedente (icona incorporata nella texture del
+> libro): non si vedeva bene, e soprattutto non compariva mai sull'arma/attrezzo/armatura una volta
+> incantato davvero (solo sul libro). Ho analizzato entrambi i problemi:
+> - "Non si vede bene": l'iconcina era incollata dentro una texture di soli 16x16 pixel a una scala
+>   di appena 6x6 — a quella dimensione il sistema di Minecraft che sfoca le texture degli oggetti in
+>   lontananza (mipmapping) la rendeva quasi illeggibile nello slot dell'inventario. Non era un
+>   problema risolvibile restando su quella strada.
+> - "Deve vedersi anche sull'arma": qui il problema era strutturale, non di dettaglio. Il trucco della
+>   texture-con-layer funziona SOLO per il libro incantato, perché serve un modello 3D diverso per
+>   ogni combinazione di oggetto base (spada di legno, di ferro, di netherite, piccone, elmo...) e
+>   categoria di icona — centinaia di varianti da creare a mano, non praticabile.
+> - Soluzione: tornato all'overlay disegnato a schermo (IItemDecorator, lo stesso approccio del giro
+>   precedente a questo, che compilava correttamente), ma con due correzioni rispetto ad allora:
+>   icona più piccola (8x8 invece di piena dimensione) e posizionata in alto a sinistra sullo slot,
+>   lontana sia dal contatore quantità sia dalla barra di durabilità (entrambi in basso); e registrata
+>   su OGNI oggetto del gioco (non solo sui libri), controllando sia gli incantesimi "immagazzinati"
+>   nei libri sia quelli davvero applicati all'oggetto — quindi ora l'iconcina compare anche su
+>   spada/piccone/armatura incantati per davvero, non solo sul libro.
+> - Rimossi tutti i file del tentativo precedente (modelli/texture del libro con layer, l'override
+>   del modello vanilla del libro incantato) per non lasciare codice morto in giro.
+>
+> **Icona "usabile su..." rifatta da zero: ora è dentro la texture del libro, non più disegnata a schermo**
+>
+> Hai chiesto di rimpicciolirla ancora e di provare un approccio diverso: prendere la texture del
+> libro incantato e metterci l'icona "accanto", con una texture diversa per ogni tipo di
+> incantesimo. Fatto esattamente così, ed è un approccio migliore di quello precedente:
+> - Niente più overlay disegnato a runtime sopra lo slot (quello si vedeva sempre un po' grande e
+>   "appiccicato"). Ora ogni libro incantato con un nostro incantesimo usa un vero e proprio
+>   modello/texture diverso, con l'iconcina (circa 6x6 pixel, in basso a destra) incorporata
+>   direttamente nella texture del libro stesso tramite il sistema di layer di Minecraft (lo stesso
+>   meccanismo delle macchie sugli spawn egg o della tinta del cuoio) — quindi niente conflitti con
+>   la barra di durabilità o il contatore quantità.
+> - 8 varianti (spada, piccone, arco, elmo, corazza, stivali, scudo, canna da pesca — "armatura
+>   generica" usa l'icona della corazza come prima). La texture base del libro resta quella vera di
+>   Minecraft: non sovrascriviamo i pixel del libro, aggiungiamo solo un layer con l'iconcina sopra.
+> - La scelta della variante avviene impostando un piccolo numero (custom_model_data) sul libro nel
+>   momento in cui viene creato (comando /nexustest books e tab creativa); un libro già esistente
+>   creato da una versione precedente della mod non lo riceve automaticamente — andrebbe dato di
+>   nuovo con /nexustest books per avere l'icona aggiornata.
+> - Rimosso il vecchio sistema a overlay (IItemDecorator) visto che non serve più: EnchantUsageIcons
+>   ora sceglie sia la categoria dell'icona sia il modello giusto in un colpo solo.
+>
+> **Icona "usabile su..." rimpicciolita e spostata**
+>
+> Su richiesta: l'icona era 7x7 ed era in basso a sinistra, sovrapposta al disegno del libro. Ora è
+> 5x5 e sta in alto a destra, accanto al libro invece che sopra, e non si sovrappone più al
+> contatore/barra di durabilità che vanilla disegna in basso a destra.
+>
+> **Fix di compilazione sull'icona "usabile su..." (il giro precedente non compilava)**
+>
+> Il giro precedente ti ho consegnato uno zip che in realtà NON compilava: avevo usato un metodo
+> (`IClientItemExtensions#renderItemDecorations`) e un evento (`RegisterClientExtensionsEvent`) che
+> non esistono davvero in questa versione di NeoForge — per questo l'icona non si vedeva per
+> niente, non era un problema di posizionamento. Ho controllato la documentazione reale di NeoForge
+> 1.21.x per questo giro specifico (invece di andare a memoria) e corretto con l'interfaccia e
+> l'evento che esistono davvero:
+> - `client/EnchantUsageDecorator.java` ora implementa `net.neoforged.neoforge.client.IItemDecorator`
+>   (metodo `render(GuiGraphics, Font, ItemStack, int, int)`), fatto apposta da NeoForge per
+>   disegnare qualcosa extra su uno slot oggetto dopo la barra di durabilità/contatore.
+> - `ClientSetup.java` lo registra tramite `RegisterItemDecorationsEvent` (quello vero) invece
+>   dell'evento inventato.
+> - Corretto anche un secondo errore di compilazione reale: `ParticleTypes.OBSIDIAN_TEAR` non
+>   esiste (il nome vero è `FALLING_OBSIDIAN_TEAR`), usato dalla particella di Dimensional Anchor.
+>
+> Con questi due fix il progetto dovrebbe compilare; l'icona comparirà in basso a sinistra sullo
+> slot di ogni libro/oggetto incantato con uno dei nostri incantesimi (vicino al nome dell'oggetto,
+> non sovrapposta al testo).
+>
+> **Nuovo: icona "usabile su..." + tutti gli incantesimi visibili in creativa, e giro di bugfix sulle segnalazioni**
+>
+> **Icona sotto i libri incantati**: ogni libro incantato (inventario, creativa, casse) ora mostra
+> una piccolissima icona (spada/piccone/arco/elmo/corazza/gambali/stivali/scudo/canna da pesca) in
+> basso a sinistra per capire a colpo d'occhio su che tipo di oggetto va usato quell'incantesimo.
+> La categoria di ognuno dei 75 incantesimi è in EnchantUsageIcons.java, verificata via script
+> contro i file JSON reali (75/75, nessuna discrepanza). Il disegno effettivo è in
+> client/EnchantUsageDecorator.java, registrato su Items.ENCHANTED_BOOK tramite
+> RegisterClientExtensionsEvent — usa la firma reale con GuiGraphics di questa versione, non quella
+> abbozzata (e non funzionante) di un giro precedente.
+>
+> **Tutti i 75 incantesimi visibili nella tab creativa**: prima la tab mostrava solo i materiali e
+> i 5 tavoli; ora elenca anche un libro incantato (al livello massimo) per ciascuno dei 75
+> incantesimi, raggruppati per tavolo (Ocean, Nether, Void, Skulk, Nexus) nello stesso ordine dei
+> pool.
+>
+> **Bugfix dalle segnalazioni più recenti:**
+> - **Singularity — bug vero trovato**: il "tiraggio" debole (hit 1-4 della sequenza) veniva
+>   applicato lato server ma senza marcare `hurtMarked`, quindi il client non riceveva mai la
+>   sincronizzazione della velocità — il mob si muoveva sul server ma sembrava non muoversi affatto
+>   a schermo. Per questo sembrava "non funzionare". Corretto copiando lo stesso pattern già
+>   funzionante di Gravity Well; aggiunta anche una particella ad ogni colpo che costruisce la
+>   sequenza, non solo all'esplosione finale.
+> - **Dimensional Anchor vs Time Break — duplicazione confermata e risolta**: avevi ragione,
+>   erano funzionalmente lo stesso incantesimo (entrambi "chance di Slowness al colpo"). Dimensional
+>   Anchor ora non applica più nessun debuff di movimento: segna il bersaglio come "ancorato" per
+>   qualche secondo e durante quella finestra blocca davvero il teletrasporto (cancella l'evento
+>   EntityTeleportEvent — copre teletrasporto di Enderman, Perla dell'Ender, Frutto Chorus), che è
+>   letteralmente quello che la descrizione dell'incantesimo dice da sempre. Time Break resta
+>   invariato (Slowness al colpo, tavolo Nexus, il più raro della mod).
+> - **Vibrant Mark — riprogettato come richiesto**: prima marcava su QUALSIASI colpo; ora marca solo
+>   su un colpo in melee fatto accovacciati, oppure su una freccia sparata da accovacciati (la
+>   freccia viene "timbrata" al momento dello sparo perché potresti non essere più accovacciato
+>   quando colpisce). Per rendere utile l'opzione arco, ho anche aggiunto l'arco agli oggetti su cui
+>   Vibrant Mark può essere incantato (prima era solo spade/mazza/tridente).
+> - **Warden's Challenge — bug vero trovato**: il contatore "tempo senza subire danni" partiva da 0
+>   per chi non era ancora mai stato colpito in quella sessione, quindi il bonus era SEMPRE al
+>   massimo dal primissimo colpo invece di aumentare col tempo come previsto. Corretto inizializzando
+>   il contatore al primo tick del giocatore invece di lasciarlo a 0. Aggiunta anche una particella +
+>   messaggio a schermo quando il bonus scatta, prima non c'era alcun segnale.
+> - **Soul Fire Aspect**: non è possibile ricolorare la fiamma sul corpo del mob (il motore di gioco
+>   usa sempre la texture arancione per qualsiasi entità in fiamme, non esiste un aggancio generico
+>   per renderla "blu" senza modificare il renderer stesso — limite del motore, non del codice).
+>   Quello che invece era davvero migliorabile: le particelle blu delle fiamme dell'anima prima
+>   apparivano solo una volta al colpo iniziale (facili da perdere); ora continuano per tutta la
+>   durata della bruciatura.
+> - **Infernal Barrage**: aggiunto un indicatore visivo (particelle di fiamma + critico) quando
+>   scatta il secondo colpo automatico, come richiesto, non essendoci alcun segnale prima.
+> - **Core Destruction**: gli Slime/Magma Cube XL continuano tecnicamente a generare i figli piccoli
+>   per una frazione di tick (limite del motore: non esiste un modo per cancellare lo split prima
+>   che accada), ma ora vengono rimossi appena entrano nel mondo (invece che al prossimo tick del
+>   giocatore), rendendo lo split molto meno visibile di prima. Segnalato da te come problema minore,
+>   non un vero bug.
+> - **Gravity Well**: nessun bug — il comportamento segnalato (i mob vanilla si raggruppano comunque
+>   da soli) è una limitazione dell'IA vanilla dei mob, non dell'incantesimo; resta utile contro mob
+>   con IA più elaborata, come osservato.
+> - **Magnetize**: confermato, la descrizione visibile con Shift dice già "No Infinity." — nessuna
+>   modifica necessaria.
+>
 > **Nuovo: descrizioni con Shift + avviso importante sul sandbox**
 >
 > Tenendo premuto **Shift** mentre passi il mouse su un oggetto o un libro con i nostri

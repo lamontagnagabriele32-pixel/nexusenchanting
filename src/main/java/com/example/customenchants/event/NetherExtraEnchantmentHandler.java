@@ -15,7 +15,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
@@ -28,12 +30,18 @@ import java.util.UUID;
  * NetherEnchantmentHandler was already sizeable.
  *
  * Honest simplifications:
- * - Soul Fire Aspect: vanilla doesn't track a distinct "entity is soul-burning" DoT separate from
- *   normal fire, so this ignites normally and adds a one-time bonus magic-damage tick
- *   approximating "2 damage/sec" rather than a real per-second ongoing tick.
- * - Core Destruction: there's no clean event to cancel a Slime's split-on-death; this instead
- *   discards any small Slime/MagmaCube children that spawn within half a second near the kill
- *   position - a workaround, not a guaranteed-clean cancellation.
+ * - Soul Fire Aspect: vanilla's on-fire body overlay is always the orange texture regardless of
+ *   fire source (there's no generic hook to recolor it blue for an arbitrary entity without a
+ *   renderer mixin), so this can't be fixed at the texture level. What WAS fixable, and is now
+ *   fixed: soul-fire-colored particles used to only burst once on the initial hit, making the
+ *   effect barely noticeable; now the victim keeps emitting SOUL_FIRE_FLAME particles every few
+ *   ticks for the whole burn duration via a tagged entity-tick check, so the soul-fire look is
+ *   continuously visible even though the body texture itself stays vanilla orange.
+ * - Core Destruction: there's no clean event to cancel a Slime's split-on-death outright, so this
+ *   marks the kill position/time and then removes small Slime/MagmaCube children as soon as they
+ *   join the level near that mark (EntityJoinLevelEvent) instead of waiting for the next player
+ *   tick to sweep them up - this makes the split much less visible than before, though the children
+ *   may still exist for a single tick before being discarded (a hard engine limit, not a bug).
  * - Wither Protection: implemented as periodic partial healing while Wither is active (approximates
  *   "reduces damage frequency") rather than truly shortening the vanilla effect's duration.
  */
@@ -84,10 +92,14 @@ public class NetherExtraEnchantmentHandler {
 
         int soulFireLvl = ModEnchantments.levelOn(attacker, ModEnchantments.SOUL_FIRE_ASPECT, weapon);
         if (soulFireLvl > 0) {
-            victim.setRemainingFireTicks(Math.max(victim.getRemainingFireTicks(), 60 * soulFireLvl));
+            int fireTicks = 60 * soulFireLvl;
+            victim.setRemainingFireTicks(Math.max(victim.getRemainingFireTicks(), fireTicks));
             victim.hurt(attacker.damageSources().magic(), 2.0F * soulFireLvl);
+            // mark so the entity-tick handler below keeps emitting soul-fire-colored particles for
+            // as long as this burn lasts, instead of a single easy-to-miss burst
+            victim.getPersistentData().putLong(SOUL_FIRE_TAG, now + fireTicks);
             if (attacker.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, victim.getX(), victim.getY() + 1, victim.getZ(), 8, 0.2, 0.3, 0.2, 0.02);
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, victim.getX(), victim.getY() + 1, victim.getZ(), 12, 0.25, 0.35, 0.25, 0.03);
             }
         }
 
@@ -116,7 +128,32 @@ public class NetherExtraEnchantmentHandler {
         if (barrageLvl > 0 && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
             if (attacker.getRandom().nextDouble() < 0.12 * barrageLvl) {
                 victim.hurt(attacker.damageSources().mobAttack(attacker), (float) event.getNewDamage() * 0.5F);
+                // visible indicator for the automatic second hit, requested after reports that it
+                // was impossible to tell whether this had actually triggered
+                if (attacker.level() instanceof ServerLevel sl) {
+                    sl.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY() + 1.1, victim.getZ(), 10, 0.25, 0.3, 0.25, 0.04);
+                    sl.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 1.1, victim.getZ(), 6, 0.2, 0.25, 0.2, 0.1);
+                }
             }
+        }
+    }
+
+    private static final String SOUL_FIRE_TAG = "nexus_enchanting_soul_fire_until";
+
+    /** Keeps Soul Fire Aspect's blue particles visible for the whole burn, not just the initial hit. */
+    @SubscribeEvent
+    public void onEntityTickSoulFireParticles(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) return;
+        var data = entity.getPersistentData();
+        if (!data.contains(SOUL_FIRE_TAG)) return;
+        long until = data.getLong(SOUL_FIRE_TAG);
+        long now = entity.level().getGameTime();
+        if (now > until) {
+            data.remove(SOUL_FIRE_TAG);
+            return;
+        }
+        if (now % 5 == 0 && entity.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, entity.getX(), entity.getY() + 0.8, entity.getZ(), 2, 0.2, 0.3, 0.2, 0.01);
         }
     }
 
@@ -200,6 +237,34 @@ public class NetherExtraEnchantmentHandler {
         }
         if (now - AEGIS_LAST_HIT.getOrDefault(id, 0L) > 100) {
             AEGIS_STACKS.computeIfPresent(id, (k, v) -> Math.max(0, v - 1));
+        }
+    }
+
+    /** Catches small Slime/MagmaCube children the instant they join the level near a Core
+     *  Destruction kill, instead of waiting for the next player-tick sweep - makes the split much
+     *  less visible than before (it can still exist for a single tick; that's an engine limit). */
+    @SubscribeEvent
+    public void onSlimeChildSpawn(EntityJoinLevelEvent event) {
+        if (NO_SPLIT.isEmpty()) return;
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.monster.Slime slime)) return;
+        if (slime.getSize() >= 4) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        long now = level.getGameTime();
+        for (PendingNoSplit pending : NO_SPLIT) {
+            if (pending.level() != level) continue;
+            if (now > pending.expiresAt()) continue;
+            if (pending.pos().closerThan(slime.position(), 1.5)) {
+                net.minecraft.world.item.Item lootItem = slime instanceof net.minecraft.world.entity.monster.MagmaCube
+                        ? net.minecraft.world.item.Items.MAGMA_CREAM
+                        : net.minecraft.world.item.Items.SLIME_BALL;
+                if (level.random.nextFloat() < 0.5F) {
+                    net.minecraft.world.entity.item.ItemEntity drop = new net.minecraft.world.entity.item.ItemEntity(
+                            level, slime.getX(), slime.getY(), slime.getZ(), new ItemStack(lootItem));
+                    level.addFreshEntity(drop);
+                }
+                event.setCanceled(true);
+                return;
+            }
         }
     }
 

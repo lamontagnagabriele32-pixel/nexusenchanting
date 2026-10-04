@@ -39,6 +39,7 @@
       "minecraft:zombie": "2026-09-17 16:06:07 +0200",
       "minecraft:creeper": "2026-09-17 15:59:53 +0200",
       "minecraft:drowned": "2026-09-22 18:22:02 +0200",
+      "minecraft:slime": "2026-10-04 22:14:48 +0200",
       "minecraft:hoglin": "2026-09-17 16:40:52 +0200"
     },
     "done": false
@@ -576,6 +577,36 @@
   "minecraft:recipes/decorations/soul_torch": {
     "criteria": {
       "has_soul_sand": "2026-09-22 18:46:15 +0200"
+    },
+    "done": true
+  },
+  "minecraft:recipes/misc/blue_dye": {
+    "criteria": {
+      "has_lapis_lazuli": "2026-09-29 22:46:09 +0200"
+    },
+    "done": true
+  },
+  "minecraft:recipes/building_blocks/lapis_block": {
+    "criteria": {
+      "has_lapis_lazuli": "2026-09-29 22:46:09 +0200"
+    },
+    "done": true
+  },
+  "minecraft:recipes/redstone/sticky_piston": {
+    "criteria": {
+      "has_slime_ball": "2026-10-04 22:14:56 +0200"
+    },
+    "done": true
+  },
+  "minecraft:recipes/redstone/slime_block": {
+    "criteria": {
+      "has_slime_ball": "2026-10-04 22:14:56 +0200"
+    },
+    "done": true
+  },
+  "minecraft:recipes/tools/lead": {
+    "criteria": {
+      "has_slime_ball": "2026-10-04 22:14:56 +0200"
     },
     "done": true
   },

@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.nexus_enchanting.vibrant_mark"
   },
-  "supported_items": "#nexus_enchanting:enchantable/weapons",
+  "supported_items": "#nexus_enchanting:enchantable/vibrant_mark",
   "weight": 2,
   "max_level": 3,
   "min_cost": {

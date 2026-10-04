@@ -4,7 +4,123 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e5a273a8-814b-4047-9a16-ea9685cc3060" name="Changes" comment="" />
+    <list default="true" id="e5a273a8-814b-4047-9a16-ea9685cc3060" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/checksums/checksums.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/checksums/checksums.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/checksums/md5-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/checksums/md5-checksums.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/checksums/sha1-checksums.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/checksums/sha1-checksums.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/executionHistory/executionHistory.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/executionHistory/executionHistory.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/fileHashes.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/9.2.1/fileHashes/resourceHashesCache.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/caches/minecraft/versions/1.21.1/metadata.json" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/caches/minecraft/versions/1.21.1/metadata.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/.globals.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/.strings.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/_.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/buildfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/classloaderscopes.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/entry.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/projectfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/3ce919e3-5aed-4b7e-bb11-97068cc8f5f5/work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/.globals.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/.strings.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/_.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/buildfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/classloaderscopes.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/entry.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/projectfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/a040a362-1bdc-4f31-8dc8-58c7235a581c/work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/cdbbl0icme2g1bgzvcfhns6gt/candidates.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/configuration-cache/cdbbl0icme2g1bgzvcfhns6gt/candidates.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/cn5em7l4vs7vrw2mfaxbnv6yt/candidates.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/configuration-cache/cn5em7l4vs7vrw2mfaxbnv6yt/candidates.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/cylmg9z0or8hw3ahnkar8czvq/candidates.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/configuration-cache/cylmg9z0or8hw3ahnkar8czvq/candidates.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/.globals.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/.strings.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/_.work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/buildfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/classloaderscopes.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/entry.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/projectfingerprint.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/configuration-cache/d9170732-0a29-4454-aa9c-9093ed6e9bed/work.bin" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/RIEPILOGO.md" beforeDir="false" afterPath="$PROJECT_DIR$/RIEPILOGO.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/client/ClientSetup.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/client/ClientSetup.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/client/EnchantmentTooltipHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/client/EnchantmentTooltipHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/NetherExtraEnchantmentHandler$PendingNoSplit.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/NetherExtraEnchantmentHandler$PendingNoSplit.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/NetherExtraEnchantmentHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/NetherExtraEnchantmentHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/SkulkEnchantmentHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/SkulkEnchantmentHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/VoidEnchantmentHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/VoidEnchantmentHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/VoidExtraEnchantmentHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/event/VoidExtraEnchantmentHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/item/ModCreativeTabs.class" beforeDir="false" afterPath="$PROJECT_DIR$/build/classes/java/main/com/example/customenchants/item/ModCreativeTabs.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/libs/nexus_enchanting-1.0.0.jar" beforeDir="false" afterPath="$PROJECT_DIR$/build/libs/nexus_enchanting-1.0.0.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/sources.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/decompile/console.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/merge/console.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/mergeMappings/console.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/rename/console.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/transformSource/console.log" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/writeMinecraftClasspathData/classpath.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/writeMinecraftClasspathGameTestServer/classpath.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/writeMinecraftClasspathServer/classpath.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/configuration-cache/cdbbl0icme2g1bgzvcfhns6gt/cl41ak8r4k1bznx8xgjmqa1dj/configuration-cache-report.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/configuration-cache/cdbbl0icme2g1bgzvcfhns6gt/ee6gzkcd4uifns6e3v8t11ylr/configuration-cache-report.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/configuration-cache/cdbbl0icme2g1bgzvcfhns6gt/kyejy9zif35c977tljuxne42/configuration-cache-report.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/configuration-cache/cn5em7l4vs7vrw2mfaxbnv6yt/3i2h3k72main696cg4maqyhlq/configuration-cache-report.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/configuration-cache/cylmg9z0or8hw3ahnkar8czvq/eyve5vru8ni4qsv54sxfjevuo/configuration-cache-report.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/reports/problems/problems-report.html" beforeDir="false" afterPath="$PROJECT_DIR$/build/reports/problems/problems-report.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/lang/en_us.json" beforeDir="false" afterPath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/lang/en_us.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/lang/it_it.json" beforeDir="false" afterPath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/lang/it_it.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/textures/gui/beyond_enchanting_table.png" beforeDir="false" afterPath="$PROJECT_DIR$/build/resources/main/assets/nexus_enchanting/textures/gui/beyond_enchanting_table.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/resources/main/data/nexus_enchanting/enchantment/vibrant_mark.json" beforeDir="false" afterPath="$PROJECT_DIR$/build/resources/main/data/nexus_enchanting/enchantment/vibrant_mark.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/tmp/compileJava/compileTransaction/stash-dir/EnchantmentTooltipHandler.class.uniqueId0" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/tmp/compileJava/previous-compilation-data.bin" beforeDir="false" afterPath="$PROJECT_DIR$/build/tmp/compileJava/previous-compilation-data.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/command_history.txt" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/command_history.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug-1.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug-1.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug-2.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug-2.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug-3.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug-3.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug-4.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug-4.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug-5.log.gz" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug-5.log.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/debug.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/logs/latest.log" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/logs/latest.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/data/raids.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/data/raids.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.-1.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.-1.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.-1.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.-1.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.0.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.0.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.0.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/entities/r.0.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.-1.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.-1.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.-1.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.-1.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.0.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.0.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.0.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM-1/region/r.0.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/DIM1/data/raids_end.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/DIM1/data/raids_end.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/advancements/380df991-f603-344c-a090-369bad2a924a.json" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/advancements/380df991-f603-344c-a090-369bad2a924a.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/data/raids.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/data/raids.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/data/random_sequences.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/data/random_sequences.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/entities/r.0.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/entities/r.0.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/entities/r.0.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/entities/r.0.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/level.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/level.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/level.dat_old" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/level.dat_old" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/playerdata/380df991-f603-344c-a090-369bad2a924a.dat" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/playerdata/380df991-f603-344c-a090-369bad2a924a.dat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/playerdata/380df991-f603-344c-a090-369bad2a924a.dat_old" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/playerdata/380df991-f603-344c-a090-369bad2a924a.dat_old" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/region/r.-1.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/region/r.-1.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/region/r.-1.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/region/r.-1.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/region/r.0.-1.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/region/r.0.-1.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/region/r.0.0.mca" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/region/r.0.0.mca" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/saves/New World/stats/380df991-f603-344c-a090-369bad2a924a.json" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/saves/New World/stats/380df991-f603-344c-a090-369bad2a924a.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/run/client/usercache.json" beforeDir="false" afterPath="$PROJECT_DIR$/run/client/usercache.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/client/ClientSetup.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/client/ClientSetup.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/client/EnchantmentTooltipHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/client/EnchantmentTooltipHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/NetherExtraEnchantmentHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/NetherExtraEnchantmentHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/SkulkEnchantmentHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/SkulkEnchantmentHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/VoidEnchantmentHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/VoidEnchantmentHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/VoidExtraEnchantmentHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/event/VoidExtraEnchantmentHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/customenchants/item/ModCreativeTabs.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/customenchants/item/ModCreativeTabs.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/lang/en_us.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/lang/en_us.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/lang/it_it.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/lang/it_it.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/textures/gui/beyond_enchanting_table.png" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/assets/nexus_enchanting/textures/gui/beyond_enchanting_table.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/data/nexus_enchanting/enchantment/vibrant_mark.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/data/nexus_enchanting/enchantment/vibrant_mark.json" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -52,6 +168,34 @@
       </state>
     </system>
   </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitToolBoxStore">
+    <option name="recentBranches">
+      <RecentBranches>
+        <option name="branchesForRepo">
+          <list>
+            <RecentBranchesForRepo>
+              <option name="branches">
+                <list>
+                  <RecentBranch>
+                    <option name="branchName" value="main" />
+                    <option name="lastUsedInstant" value="1790497640" />
+                  </RecentBranch>
+                  <RecentBranch>
+                    <option name="branchName" value="master" />
+                    <option name="lastUsedInstant" value="1790497639" />
+                  </RecentBranch>
+                </list>
+              </option>
+              <option name="repositoryRootUrl" value="file://$PROJECT_DIR$" />
+            </RecentBranchesForRepo>
+          </list>
+        </option>
+      </RecentBranches>
+    </option>
+  </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
   &quot;associatedIndex&quot;: 1
@@ -64,17 +208,25 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Gradle.nexus-enchanting-neoforge-1.21.1 [build].executor": "Run",
+    "Gradle.nexus-enchanting-neoforge-1.21.1 [clean].executor": "Run",
     "Gradle.nexus-enchanting-neoforge-1.21.1 [runClient].executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "application.passwordSafe",
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
-  <component name="RunManager" selected="Gradle.nexus-enchanting-neoforge-1.21.1 [runClient]">
+  <component name="RunManager" selected="Gradle.nexus-enchanting-neoforge-1.21.1 [build]">
     <configuration name="Nexus-enchanting-neoforge-1.21.1: Client" type="Application" factoryName="Application">
       <envs>
         <env name="MOD_CLASSES" value="nexus-enchanting-neoforge-1.21.1%%C:\MOD\nexus-enchanting-neoforge-1.21.1\build\resources\main;nexus-enchanting-neoforge-1.21.1%%C:\MOD\nexus-enchanting-neoforge-1.21.1\build\classes\java\main" />
@@ -157,6 +309,28 @@
       <RunAsTest>false</RunAsTest>
       <method v="2" />
     </configuration>
+    <configuration name="nexus-enchanting-neoforge-1.21.1 [clean]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="clean" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
     <configuration name="nexus-enchanting-neoforge-1.21.1 [runClient]" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
       <ExternalSystemSettings>
         <option name="executionName" />
@@ -207,8 +381,9 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Gradle.nexus-enchanting-neoforge-1.21.1 [runClient]" />
         <item itemvalue="Gradle.nexus-enchanting-neoforge-1.21.1 [build]" />
+        <item itemvalue="Gradle.nexus-enchanting-neoforge-1.21.1 [runClient]" />
+        <item itemvalue="Gradle.nexus-enchanting-neoforge-1.21.1 [clean]" />
       </list>
     </recent_temporary>
   </component>

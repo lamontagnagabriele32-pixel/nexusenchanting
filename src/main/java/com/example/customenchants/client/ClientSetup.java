@@ -12,6 +12,14 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+/**
+ * NOTE: the "usable on..." icon is no longer wired up here. It used to be a runtime IItemDecorator
+ * overlay registered in this class (drawn on top of the item slot), but it's now a small glyph
+ * appended directly to the relevant enchantment's own tooltip line instead - see
+ * EnchantmentTooltipHandler + EnchantUsageIcons + assets/nexus_enchanting/font/icons.json. That
+ * approach needs no client-setup registration at all, it just runs as part of the existing
+ * tooltip event handling.
+ */
 public final class ClientSetup {
 
     private ClientSetup() {}

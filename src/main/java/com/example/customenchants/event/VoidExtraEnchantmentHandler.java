@@ -6,7 +6,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,13 +17,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * 10 extra "Void" one-liner enchantments.
@@ -32,16 +28,21 @@ import java.util.UUID;
  * Honest simplifications:
  * - Chorus Piercing: true "arrows pass through blocks" would need custom projectile physics; this
  *   grants vanilla piercing (through multiple entities) instead as a thematic stand-in.
- * - Dimensional Anchor: there's no clean way to disable an arbitrary mob's teleport ability
- *   generically, so this applies a strong Slowness+Mining Fatigue debuff instead (can't act/flee
- *   effectively) rather than literally blocking teleportation.
+ * - Dimensional Anchor: fixed after feedback that this felt identical to the Nexus table's Time
+ *   Break (both were "chance to apply Slowness on hit"). It no longer applies any damage-over-time
+ *   debuff at all - instead it tags the victim with a timed "anchored" flag and cancels the real
+ *   NeoForge EntityTeleportEvent (covers Ender Pearl, Chorus Fruit, and Enderman teleportation)
+ *   while that flag is active, which is literally "disable the target's ability to teleport for a
+ *   short time", matching the enchantment's actual description instead of overlapping Time Break.
+ *   It has no effect on a target with no teleport ability to begin with (most melee mobs), which is
+ *   expected and correct for what the enchantment is supposed to do.
  * - Void Snipe / Ender Gaze: implemented via nudging the projectile right after it spawns
  *   (snap-to-impact-point / homing pull each tick) - written from memory against
  *   EntityJoinLevelEvent and EntityTickEvent, flagged like other newer events in this project.
  */
 public class VoidExtraEnchantmentHandler {
 
-    private static final Map<UUID, Long> DIM_ANCHOR_APPLIED = new HashMap<>();
+    private static final String ANCHOR_TAG = "nexus_enchanting_anchored_until";
 
     // ---------------------------------------------------------------- Gaze Aversion (negate Enderman damage)
 
@@ -70,8 +71,28 @@ public class VoidExtraEnchantmentHandler {
 
         int anchorLvl = ModEnchantments.levelOn(attacker, ModEnchantments.DIMENSIONAL_ANCHOR, weapon);
         if (anchorLvl > 0 && attacker.getRandom().nextDouble() < 0.2 * anchorLvl) {
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3, false, true));
-            victim.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 3, false, true));
+            long until = attacker.level().getGameTime() + 60L + 40L * anchorLvl;
+            victim.getPersistentData().putLong(ANCHOR_TAG, until);
+            if (attacker.level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.FALLING_OBSIDIAN_TEAR, victim.getX(), victim.getY() + 1.2, victim.getZ(), 10, 0.25, 0.3, 0.25, 0.01);
+            }
+        }
+    }
+
+    /** Dimensional Anchor's real effect: block any teleport the anchored entity tries to perform
+     *  (ender pearl, chorus fruit, or an Enderman's own AI-driven teleport) while the tag is active. */
+    @SubscribeEvent
+    public void onAnchoredTeleportAttempt(EntityTeleportEvent event) {
+        var data = event.getEntity().getPersistentData();
+        if (!data.contains(ANCHOR_TAG)) return;
+        long until = data.getLong(ANCHOR_TAG);
+        if (event.getEntity().level().getGameTime() > until) {
+            data.remove(ANCHOR_TAG);
+            return;
+        }
+        event.setCanceled(true);
+        if (event.getEntity().level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SMOKE, event.getEntity().getX(), event.getEntity().getY() + 1, event.getEntity().getZ(), 8, 0.2, 0.3, 0.2, 0.02);
         }
     }
 

@@ -105,11 +105,23 @@ public class VoidEnchantmentHandler {
         double radius = 4.0;
         AABB box = victim.getBoundingBox().inflate(radius);
         if (streak < 5) {
+            // Bugfix: this branch pulled nearby mobs but never set hurtMarked, so the server never
+            // bothered re-syncing their velocity to clients - the pull was happening, it just wasn't
+            // visible, which is almost certainly why this "didn't seem to work". Gravity Well (the
+            // enchant this one most resembles) already set hurtMarked correctly; this now matches it.
+            boolean anyPulled = false;
             for (LivingEntity nearby : attacker.level().getEntitiesOfClass(LivingEntity.class, box)) {
                 if (nearby == attacker || nearby == victim) continue;
                 Vec3 pull = victim.position().subtract(nearby.position());
                 if (pull.lengthSqr() < 1.0E-4) continue;
                 nearby.setDeltaMovement(nearby.getDeltaMovement().add(pull.normalize().scale(0.12)));
+                nearby.hurtMarked = true;
+                anyPulled = true;
+            }
+            // small per-hit feedback so the building anomaly is visible before it collapses on streak 5,
+            // not just on the final burst
+            if (anyPulled && attacker.level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.PORTAL, victim.getX(), victim.getY() + 1, victim.getZ(), 4 + streak, 0.15, 0.2, 0.15, 0.01);
             }
         } else {
             for (LivingEntity nearby : attacker.level().getEntitiesOfClass(LivingEntity.class, box)) {
