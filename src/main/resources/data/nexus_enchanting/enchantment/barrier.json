@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.nexus_enchanting.barrier"
   },
-  "supported_items": "#nexus_enchanting:enchantable/chestplate",
+  "supported_items": "#nexus_enchanting:enchantable/armor",
   "weight": 1,
   "max_level": 2,
   "min_cost": {
@@ -15,7 +15,10 @@
   },
   "anvil_cost": 5,
   "slots": [
-    "chest"
+    "head",
+    "chest",
+    "legs",
+    "feet"
   ],
   "effects": {}
 }

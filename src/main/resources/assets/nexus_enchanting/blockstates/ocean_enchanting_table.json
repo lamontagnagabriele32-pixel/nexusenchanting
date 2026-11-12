@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "nexus_enchanting:block/ocean_enchanting_table" }
+    "": {
+      "model": "nexus_enchanting:block/ocean_enchanting_table"
+    }
   }
 }

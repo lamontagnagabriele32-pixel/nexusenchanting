@@ -15,7 +15,10 @@
   },
   "anvil_cost": 5,
   "slots": [
-    "armor"
+    "head",
+    "chest",
+    "legs",
+    "feet"
   ],
   "effects": {}
 }

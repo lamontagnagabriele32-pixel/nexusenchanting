@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.nexus_enchanting.pyro_mending"
   },
-  "supported_items": "#nexus_enchanting:enchantable/chestplate",
+  "supported_items": "#nexus_enchanting:enchantable/armor",
   "weight": 2,
   "max_level": 1,
   "min_cost": {
@@ -15,7 +15,10 @@
   },
   "anvil_cost": 4,
   "slots": [
-    "chest"
+    "head",
+    "chest",
+    "legs",
+    "feet"
   ],
   "effects": {}
 }

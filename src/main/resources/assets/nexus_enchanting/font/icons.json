@@ -1,0 +1,13 @@
+{
+  "providers": [
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/sword.png",       "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/pickaxe.png",     "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/bow.png",        "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/helmet.png",      "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/chestplate.png",  "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/boots.png",       "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/shield.png",      "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/fishing_rod.png", "ascent": 7, "height": 9, "chars": [""] },
+    { "type": "bitmap", "file": "nexus_enchanting:gui/icons/leggings.png",    "ascent": 7, "height": 9, "chars": [""] }
+  ]
+}

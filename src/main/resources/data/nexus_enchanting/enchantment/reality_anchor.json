@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.nexus_enchanting.reality_anchor"
   },
-  "supported_items": "#nexus_enchanting:enchantable/chestplate",
+  "supported_items": "#nexus_enchanting:enchantable/armor",
   "weight": 1,
   "max_level": 1,
   "min_cost": {
@@ -15,7 +15,7 @@
   },
   "anvil_cost": 6,
   "slots": [
-    "chest"
+    "armor"
   ],
   "effects": {}
 }
