@@ -1,9 +1,13 @@
 package com.example.customenchants.event;
 
 import com.example.customenchants.enchantment.ModEnchantments;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -13,6 +17,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -24,25 +31,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * All 7 "Skulk" theme enchantments. Silence and Sculkstep are both about hiding from vibration
- * detection (Sculk Sensors / Wardens) - vanilla has no clean event hook for that without a Mixin,
- * same limitation already flagged for Silent Step earlier in the project. Both are registered and
- * their OTHER stated effects (where any) work, but the "hide from vibrations" part is not actually
- * wired up - see RIEPILOGO.md.
- *
- * Vibrant Mark was reworked on request: it used to apply on ANY hit, giving the player no control
- * over when they committed to marking a target. It now only marks on a deliberate crouch+melee hit
- * or a crouch+bow-shot (the arrow is tagged with the crouch state at the moment it's fired, since
- * the player may not still be crouching by the time it lands).
- *
- * Warden's Challenge bugfix: the "time since you last took damage" tracker defaulted to game-time
- * 0 for anyone who simply hadn't been hit yet this session, which made undamagedTicks instantly
- * read as the full 600-tick cap (since "now" is always far larger than 0) - i.e. it handed out the
- * maximum bonus from the very first hit regardless of how long the player had actually been fighting
- * unhurt, rather than building up over time as intended. Fixed by initializing the tracker the first
- * time a player with the enchantment is ever ticked, instead of leaving it at the Java-default 0.
- */
 public class SkulkEnchantmentHandler {
 
     private static final Map<UUID, Integer> RESONANCE_CHARGE = new HashMap<>();
@@ -50,12 +38,41 @@ public class SkulkEnchantmentHandler {
     private static final Map<UUID, UUID> MARKED_TARGET = new HashMap<>();
     private static final Map<UUID, Long> LAST_DAMAGE_TAKEN = new HashMap<>();
     private static final String SNEAK_SHOT_TAG = "nexus_enchanting_vibrant_mark_sneak_shot";
+    private static final Map<UUID, Long> DEEP_LISTENER_COOLDOWN = new HashMap<>();
+
+    @SubscribeEvent
+    public void onVibration(VanillaGameEvent event) {
+        if (!(event.getCause() instanceof ServerPlayer player)) return;
+        Holder<GameEvent> vibration = event.getVanillaEvent();
+        if (vibration == GameEvent.STEP || vibration == GameEvent.HIT_GROUND
+                || vibration == GameEvent.SWIM || vibration == GameEvent.SPLASH) {
+            var boots = player.getItemBySlot(EquipmentSlot.FEET);
+            boolean dampened = ModEnchantments.levelOn(player, ModEnchantments.SILENCE, boots) > 0
+                    || vibration == GameEvent.STEP && ModEnchantments.levelOn(player, ModEnchantments.SILENT_STEP, boots) > 0;
+            if (!dampened && ModEnchantments.levelOn(player, ModEnchantments.SCULKSTEP, boots) > 0) {
+                var ground = player.level().getBlockState(player.getOnPos());
+                dampened = ground.is(Blocks.SCULK) || ground.is(Blocks.SCULK_VEIN)
+                        || ground.is(Blocks.SCULK_SENSOR) || ground.is(Blocks.CALIBRATED_SCULK_SENSOR)
+                        || ground.is(Blocks.SCULK_CATALYST) || ground.is(Blocks.SCULK_SHRIEKER);
+            }
+            if (dampened) event.setCanceled(true);
+        } else if (vibration == GameEvent.BLOCK_DESTROY || vibration == GameEvent.BLOCK_CHANGE
+                || vibration == GameEvent.BLOCK_PLACE || vibration == GameEvent.BLOCK_OPEN
+                || vibration == GameEvent.BLOCK_CLOSE || vibration == GameEvent.BLOCK_ACTIVATE
+                || vibration == GameEvent.BLOCK_DEACTIVATE || vibration == GameEvent.CONTAINER_OPEN
+                || vibration == GameEvent.CONTAINER_CLOSE || vibration == GameEvent.ITEM_INTERACT_START
+                || vibration == GameEvent.ITEM_INTERACT_FINISH) {
+            if (ModEnchantments.levelOn(player, ModEnchantments.SILENT_TOUCH, player.getMainHandItem()) > 0) {
+                event.setCanceled(true);
+            }
+        }
+    }
 
     // ---------------------------------------------------------------- Resonance (charge on hurt/mine, release on attack)
 
     @SubscribeEvent
     public void onPlayerHurtChargesResonance(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0) return;
         chargeResonanceIfEquipped(player);
     }
 
@@ -79,20 +96,10 @@ public class SkulkEnchantmentHandler {
         LivingEntity victim = event.getEntity();
         long now = attacker.level().getGameTime();
 
-        // Resonance release
-        int lvl = ModEnchantments.levelOn(attacker, ModEnchantments.RESONANCE, attacker.getMainHandItem());
-        int charge = RESONANCE_CHARGE.getOrDefault(attacker.getUUID(), 0);
-        if (lvl > 0 && charge > 0) {
-            victim.hurt(attacker.damageSources().magic(), 1.0F * charge);
-            Vec3PushAway(attacker, victim, 0.15 * charge);
-            RESONANCE_CHARGE.put(attacker.getUUID(), 0);
-            if (attacker.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.SONIC_BOOM, victim.getX(), victim.getY() + 1, victim.getZ(), 1, 0, 0, 0, 0);
-            }
-        }
-
         // Vibrant Mark - only on a deliberate crouch+melee hit or a crouch+bow-shot that lands
-        int markLvl = ModEnchantments.levelOn(attacker, ModEnchantments.VIBRANT_MARK, attacker.getMainHandItem());
+        ItemStack markWeapon = source.getDirectEntity() instanceof AbstractArrow arrow
+                ? arrow.getWeaponItem() : attacker.getMainHandItem();
+        int markLvl = ModEnchantments.levelOn(attacker, ModEnchantments.VIBRANT_MARK, markWeapon);
         if (markLvl > 0) {
             boolean directMeleeHit = source.getDirectEntity() == attacker;
             boolean qualifies = (directMeleeHit && attacker.isShiftKeyDown())
@@ -107,6 +114,28 @@ public class SkulkEnchantmentHandler {
             }
         }
 
+    }
+
+    @SubscribeEvent
+    public void onCombatBonuses(LivingDamageEvent.Pre event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)
+                || event.getSource().getDirectEntity() != attacker || event.getNewDamage() <= 0) return;
+
+        LivingEntity victim = event.getEntity();
+        long now = attacker.level().getGameTime();
+
+        // Resonance release
+        int lvl = ModEnchantments.levelOn(attacker, ModEnchantments.RESONANCE, attacker.getMainHandItem());
+        int charge = RESONANCE_CHARGE.getOrDefault(attacker.getUUID(), 0);
+        if (lvl > 0 && charge > 0) {
+            event.setNewDamage(event.getNewDamage() + charge);
+            Vec3PushAway(attacker, victim, 0.15 * charge);
+            RESONANCE_CHARGE.remove(attacker.getUUID());
+            if (attacker.level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.SONIC_BOOM, victim.getX(), victim.getY() + 1, victim.getZ(), 1, 0, 0, 0, 0);
+            }
+        }
+
         // Warden's Challenge
         if (victim instanceof Warden) {
             int wLvl = ModEnchantments.levelOn(attacker, ModEnchantments.WARDENS_CHALLENGE, attacker.getMainHandItem());
@@ -116,7 +145,7 @@ public class SkulkEnchantmentHandler {
                 long undamagedTicks = Math.min(600, now - lastHurt);
                 float bonus = (float) (undamagedTicks / 100.0);
                 if (bonus > 0) {
-                    victim.hurt(attacker.damageSources().magic(), bonus);
+                    event.setNewDamage(event.getNewDamage() + bonus);
                     if (attacker.level() instanceof ServerLevel sl) {
                         sl.sendParticles(ParticleTypes.SONIC_BOOM, victim.getX(), victim.getY() + 1, victim.getZ(), 1, 0, 0, 0, 0);
                     }
@@ -132,9 +161,9 @@ public class SkulkEnchantmentHandler {
      *  sneaking by the time the arrow actually lands. */
     @SubscribeEvent
     public void onArrowSpawnTagsSneakShot(EntityJoinLevelEvent event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)) return;
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof AbstractArrow arrow)) return;
         if (!(arrow.getOwner() instanceof ServerPlayer owner)) return;
-        if (ModEnchantments.levelOn(owner, ModEnchantments.VIBRANT_MARK, owner.getMainHandItem()) <= 0) return;
+        if (ModEnchantments.levelOn(owner, ModEnchantments.VIBRANT_MARK, arrow.getWeaponItem()) <= 0) return;
         if (owner.isShiftKeyDown()) {
             arrow.getPersistentData().putBoolean(SNEAK_SHOT_TAG, true);
         }
@@ -142,7 +171,7 @@ public class SkulkEnchantmentHandler {
 
     @SubscribeEvent
     public void onDamageTakenTracksUndamagedTime(LivingDamageEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) {
             LAST_DAMAGE_TAKEN.put(player.getUUID(), player.level().getGameTime());
         }
     }
@@ -161,6 +190,9 @@ public class SkulkEnchantmentHandler {
         ServerPlayer player = event.getEntity() instanceof ServerPlayer sp ? sp : null;
         if (player == null) return;
 
+        if (ModEnchantments.levelOn(player, ModEnchantments.WARDENS_CHALLENGE, player.getMainHandItem()) > 0) {
+            LAST_DAMAGE_TAKEN.putIfAbsent(player.getUUID(), player.level().getGameTime());
+        }
         applyEcholocation(player);
         applyDeepListener(player);
         refreshVibrantMark(player);
@@ -187,17 +219,38 @@ public class SkulkEnchantmentHandler {
         int lvl = ModEnchantments.levelOnEquipment(player, ModEnchantments.DEEP_LISTENER);
         if (lvl <= 0 || player.tickCount % 60 != 0) return;
 
+        // Cooldown to avoid spamming sounds when multiple enemies are detected
+        long now = player.level().getGameTime();
+        Long lastAlert = DEEP_LISTENER_COOLDOWN.get(player.getUUID());
+        if (lastAlert != null && now - lastAlert < 100) return; // 5 second cooldown
+
         double radius = 16.0;
         AABB box = player.getBoundingBox().inflate(radius);
-        for (Monster hostile : player.level().getEntitiesOfClass(Monster.class, box)) {
-            if (!hostile.isAlive()) continue;
-            // this mod has no sound system (removed on request) - the "audio cue" from the design
-            // doc is represented as a small directional particle ping at the hostile's position
-            // instead of a sound.
-            if (player.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.SCULK_SOUL, hostile.getX(), hostile.getY() + 1, hostile.getZ(), 1, 0, 0.1, 0, 0.0);
+        java.util.List<Monster> hostiles = player.level().getEntitiesOfClass(Monster.class, box).stream()
+                .filter(LivingEntity::isAlive)
+                .toList();
+
+        if (hostiles.isEmpty()) return;
+
+        // Play alert sound to the player using a proper sound packet
+        // Use level.playSound with the player as the exclusion to play for everyone nearby
+        // but we want it only for this player, so use playNotifySound or direct packet
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT),
+                SoundSource.PLAYERS,
+                player.getX(), player.getY(), player.getZ(),
+                0.7F, 1.0F,
+                player.level().getRandom().nextLong()
+        ));
+
+        // Also play a subtle directional particle ping at each hostile's position
+        if (player.level() instanceof ServerLevel sl) {
+            for (Monster hostile : hostiles) {
+                sl.sendParticles(ParticleTypes.SCULK_SOUL, hostile.getX(), hostile.getY() + 1, hostile.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
             }
         }
+
+        DEEP_LISTENER_COOLDOWN.put(player.getUUID(), now);
     }
 
     private void refreshVibrantMark(ServerPlayer player) {
@@ -206,6 +259,7 @@ public class SkulkEnchantmentHandler {
         long expires = MARK_EXPIRES.getOrDefault(player.getUUID(), 0L);
         if (player.level().getGameTime() > expires) {
             MARKED_TARGET.remove(player.getUUID());
+            MARK_EXPIRES.remove(player.getUUID());
             return;
         }
         if (player.tickCount % 20 != 0) return;

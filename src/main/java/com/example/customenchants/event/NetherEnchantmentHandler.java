@@ -1,9 +1,11 @@
 package com.example.customenchants.event;
 
+import com.example.customenchants.block.ModBlocks;
 import com.example.customenchants.config.Config;
 import com.example.customenchants.enchantment.ModEnchantments;
 import com.example.customenchants.util.CooldownStore;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -43,14 +46,10 @@ public class NetherEnchantmentHandler {
 
     private static final Map<UUID, Double> HEAT = new HashMap<>();
     private static final Map<UUID, Long> SOULFLARE_PRIMED_UNTIL = new HashMap<>();
-    private static final Map<UUID, Long> LAST_SNEAK_TAP = new HashMap<>();
-    private static final Map<UUID, Boolean> WAS_SNEAKING = new HashMap<>();
-    private static final Map<UUID, BlockPos> RECALL_ANCHOR = new HashMap<>();
+    private static final Map<UUID, GlobalPos> RECALL_ANCHOR = new HashMap<>();
     private static final List<SoulFlareMarker> SOUL_FLARES = new ArrayList<>();
-    private static final List<CinderstepRevert> CINDER_REVERTS = new ArrayList<>();
 
     private record SoulFlareMarker(ServerLevel level, Vec3 pos, long expiresAt) {}
-    private record CinderstepRevert(ServerLevel level, BlockPos pos, long expiresAt) {}
 
     // ---------------------------------------------------------------- Soulflare (mark on kill, empower on walk-through)
 
@@ -58,8 +57,8 @@ public class NetherEnchantmentHandler {
     public void onKillSoulflare(LivingDeathEvent event) {
         if (!Config.ENABLE_SOULFLARE.get()) return;
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player)) return;
-        if (!(player.level() instanceof ServerLevel serverLevel)) return;
+        if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player) return;
+        ServerLevel serverLevel = player.serverLevel();
         int lvl = ModEnchantments.levelOn(player, ModEnchantments.SOULFLARE, player.getMainHandItem());
         if (lvl <= 0) return;
         if (player.getRandom().nextDouble() >= 0.5) return; // not every kill, otherwise it's too spammy
@@ -107,7 +106,8 @@ public class NetherEnchantmentHandler {
     @SubscribeEvent
     public void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer attacker)) return;
+        if (!(source.getEntity() instanceof ServerPlayer attacker)
+                || source.getDirectEntity() != attacker || event.getNewDamage() <= 0) return;
         LivingEntity victim = event.getEntity();
         long now = attacker.level().getGameTime();
 
@@ -119,15 +119,21 @@ public class NetherEnchantmentHandler {
             }
         }
 
-        if (Config.ENABLE_MAGMAHEART.get()) {
-            double stored = HEAT.getOrDefault(attacker.getUUID(), 0.0);
-            if (stored > 0) {
-                victim.hurt(attacker.damageSources().magic(), (float) stored);
-                HEAT.put(attacker.getUUID(), 0.0);
-                if (attacker.level() instanceof ServerLevel sl) {
-                    sl.sendParticles(ParticleTypes.LAVA, victim.getX(), victim.getY() + 1, victim.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
-                }
-            }
+    }
+
+    @SubscribeEvent
+    public void onMagmaheartAttack(LivingDamageEvent.Pre event) {
+        if (!Config.ENABLE_MAGMAHEART.get() || event.getNewDamage() <= 0
+                || !(event.getSource().getEntity() instanceof ServerPlayer attacker)
+                || event.getSource().getDirectEntity() != attacker
+                || ModEnchantments.levelOnEquipment(attacker, ModEnchantments.MAGMAHEART) <= 0) return;
+
+        Double stored = HEAT.remove(attacker.getUUID());
+        if (stored == null || stored <= 0) return;
+        event.setNewDamage(event.getNewDamage() + stored.floatValue());
+        LivingEntity victim = event.getEntity();
+        if (attacker.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.LAVA, victim.getX(), victim.getY() + 1, victim.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
         }
     }
 
@@ -196,9 +202,7 @@ public class NetherEnchantmentHandler {
         if (player == null) return;
 
         applyCinderstep(player);
-        applyInfernalRecall(player);
         checkSoulflarePickup(player);
-        processExpiredCinderRevert(player.level() instanceof ServerLevel sl ? sl : null);
     }
 
     private void applyCinderstep(ServerPlayer player) {
@@ -215,55 +219,39 @@ public class NetherEnchantmentHandler {
         // over most natural lava lakes, which are mostly flowing tiles at the edges.
         int radius = 1 + lvl / 2; // level 1-2 -> radius 1 (3x3), level 3 -> radius 2 (5x5)
         BlockPos feet = player.blockPosition();
-        long now = level.getGameTime();
+        var crust = ModBlocks.CINDERSTEP_CRUST.get();
+        int delay = Config.CINDERSTEP_DURATION_PER_LEVEL.get() * lvl;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 BlockPos pos = feet.offset(dx, -1, dz);
+                if (!level.hasChunkAt(pos)) continue;
                 BlockState state = level.getBlockState(pos);
-                if (!state.getFluidState().is(FluidTags.LAVA)) continue;
-                level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
-                long expiry = now + Config.CINDERSTEP_DURATION_PER_LEVEL.get() * lvl;
-                CINDER_REVERTS.add(new CinderstepRevert(level, pos.immutable(), expiry));
+                if (state.is(Blocks.LAVA) && level.setBlockAndUpdate(pos,
+                        crust.defaultBlockState().setValue(LiquidBlock.LEVEL, state.getValue(LiquidBlock.LEVEL)))) {
+                    level.scheduleTick(pos, crust, delay);
+                }
             }
         }
     }
 
-    private void processExpiredCinderRevert(ServerLevel level) {
-        if (level == null || CINDER_REVERTS.isEmpty()) return;
-        long now = level.getGameTime();
-        CINDER_REVERTS.removeIf(revert -> {
-            if (revert.level() != level || now < revert.expiresAt()) return false;
-            if (revert.level().getBlockState(revert.pos()).is(Blocks.OBSIDIAN)) {
-                revert.level().setBlockAndUpdate(revert.pos(), Blocks.LAVA.defaultBlockState());
-            }
-            return true;
-        });
-    }
-
-    private void applyInfernalRecall(ServerPlayer player) {
+    public static void tryInfernalRecall(ServerPlayer player) {
         if (!Config.ENABLE_INFERNAL_RECALL.get()) return;
         int lvl = ModEnchantments.levelOnEquipment(player, ModEnchantments.INFERNAL_RECALL);
         if (lvl <= 0) return;
 
-        boolean sneakingNow = player.isShiftKeyDown();
-        boolean wasSneaking = WAS_SNEAKING.getOrDefault(player.getUUID(), false);
-        WAS_SNEAKING.put(player.getUUID(), sneakingNow);
-        if (wasSneaking || !sneakingNow) return; // only act on the moment sneak is first pressed
-
-        long now = player.level().getGameTime();
-        Long lastTap = LAST_SNEAK_TAP.get(player.getUUID());
-        LAST_SNEAK_TAP.put(player.getUUID(), now);
-        if (lastTap == null || now - lastTap > Config.INFERNAL_RECALL_DOUBLE_TAP_WINDOW.get()) return;
-
-        BlockPos anchor = RECALL_ANCHOR.get(player.getUUID());
-        if (anchor == null) {
-            RECALL_ANCHOR.put(player.getUUID(), player.blockPosition().immutable());
+        GlobalPos anchor = RECALL_ANCHOR.get(player.getUUID());
+        if (anchor == null || !anchor.dimension().equals(player.level().dimension())) {
+            RECALL_ANCHOR.put(player.getUUID(), GlobalPos.of(player.level().dimension(), player.blockPosition()));
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Infernal Recall: anchor set"), true);
             if (player.level() instanceof ServerLevel sl) {
                 sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1, player.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
             }
         } else {
-            player.teleportTo(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5);
+            Vec3 landing = Vec3.atBottomCenterOf(anchor.pos());
+            if (!player.level().hasChunkAt(anchor.pos()) || !player.level().getWorldBorder().isWithinBounds(anchor.pos())
+                    || !player.level().noCollision(player, player.getBoundingBox().move(landing.subtract(player.position())))) return;
+            player.teleportTo(landing.x, landing.y, landing.z);
+            player.resetFallDistance();
             RECALL_ANCHOR.remove(player.getUUID());
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Infernal Recall: returned"), true);
             if (player.level() instanceof ServerLevel sl) {

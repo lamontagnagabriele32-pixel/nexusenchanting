@@ -1,5 +1,6 @@
 package com.example.customenchants;
 
+import com.example.customenchants.block.entity.ModBlockEntities;
 import com.example.customenchants.config.Config;
 import com.example.customenchants.event.EnchantmentEventHandler;
 import com.example.customenchants.item.ModItems;
@@ -23,6 +24,7 @@ public class CustomEnchantsMod {
         ModItems.ITEMS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlocks.BLOCK_ITEMS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         com.example.customenchants.item.ModCreativeTabs.TABS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);

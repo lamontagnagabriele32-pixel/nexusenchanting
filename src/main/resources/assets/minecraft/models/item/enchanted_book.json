@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/enchanted_book"
+  },
+  "overrides": [
+    { "predicate": { "custom_model_data": 1 }, "model": "nexus_enchanting:item/enchanted_book_sword" },
+    { "predicate": { "custom_model_data": 2 }, "model": "nexus_enchanting:item/enchanted_book_pickaxe" },
+    { "predicate": { "custom_model_data": 3 }, "model": "nexus_enchanting:item/enchanted_book_bow" },
+    { "predicate": { "custom_model_data": 4 }, "model": "nexus_enchanting:item/enchanted_book_helmet" },
+    { "predicate": { "custom_model_data": 5 }, "model": "nexus_enchanting:item/enchanted_book_chestplate" },
+    { "predicate": { "custom_model_data": 6 }, "model": "nexus_enchanting:item/enchanted_book_boots" },
+    { "predicate": { "custom_model_data": 7 }, "model": "nexus_enchanting:item/enchanted_book_shield" },
+    { "predicate": { "custom_model_data": 8 }, "model": "nexus_enchanting:item/enchanted_book_fishing_rod" }
+  ]
+}

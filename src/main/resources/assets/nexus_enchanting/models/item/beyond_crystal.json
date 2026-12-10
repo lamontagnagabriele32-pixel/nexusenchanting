@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "nexus_enchanting:item/beyond_crystal"
-  }
-}

@@ -2,7 +2,7 @@
   "description": {
     "translate": "enchantment.nexus_enchanting.resonance"
   },
-  "supported_items": "#nexus_enchanting:enchantable/weapons",
+  "supported_items": "#nexus_enchanting:enchantable/resonance",
   "weight": 2,
   "max_level": 3,
   "min_cost": {

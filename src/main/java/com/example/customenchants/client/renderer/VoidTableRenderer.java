@@ -114,20 +114,19 @@ public class VoidTableRenderer implements BlockEntityRenderer<VoidTableBlockEnti
 
     private void emitCube(VertexConsumer vc, Matrix4f m, float x, float y, float z, float s, int r, int g, int b, int a) {
         float x0 = x - s, x1 = x + s, y0 = y - s, y1 = y + s, z0 = z - s, z1 = z + s;
-        vc.setColor(r, g, b, a);
-        quad(vc, m, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
-        quad(vc, m, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
-        quad(vc, m, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
-        quad(vc, m, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-        quad(vc, m, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-        quad(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(vc, m, r, g, b, a, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
+        quad(vc, m, r, g, b, a, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
+        quad(vc, m, r, g, b, a, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
+        quad(vc, m, r, g, b, a, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+        quad(vc, m, r, g, b, a, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
+        quad(vc, m, r, g, b, a, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
     }
 
-    private void quad(VertexConsumer vc, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4) {
-        vc.addVertex(m, x1, y1, z1);
-        vc.addVertex(m, x2, y2, z2);
-        vc.addVertex(m, x3, y3, z3);
-        vc.addVertex(m, x4, y4, z4);
+    private void quad(VertexConsumer vc, Matrix4f m, int r, int g, int b, int a, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4) {
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a);
+        vc.addVertex(m, x4, y4, z4).setColor(r, g, b, a);
     }
 
     private void renderEye(VoidTableBlockEntity be, float time, float partialTick, PoseStack poseStack, MultiBufferSource buffer) {
@@ -205,8 +204,6 @@ public class VoidTableRenderer implements BlockEntityRenderer<VoidTableBlockEnti
         int bi = (int) (b * 255.0F);
         int ai = (int) (Mth.clamp(a, 0.0F, 1.0F) * 255.0F);
 
-        vc.setColor(ri, gi, bi, ai).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(n.x(), n.y(), n.z());
-
         for (int v = 0; v < 4; v++) {
             int o = v * 8;
             float x = Float.intBitsToFloat(data[o]);
@@ -215,8 +212,9 @@ public class VoidTableRenderer implements BlockEntityRenderer<VoidTableBlockEnti
             float u = Float.intBitsToFloat(data[o + 4]);
             float vv = Float.intBitsToFloat(data[o + 5]);
 
-            vc.setUv(u, vv);
             vc.addVertex(mat, x, y, z);
+            vc.setColor(ri, gi, bi, ai).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(n.x(), n.y(), n.z());
+            vc.setUv(u, vv);
         }
     }
 
@@ -370,14 +368,14 @@ public class VoidTableRenderer implements BlockEntityRenderer<VoidTableBlockEnti
     }
 
     private void emitQuad(VertexConsumer vertexConsumer, Matrix4f matrix, float pulse, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4) {
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y1, pulse));
         vertexConsumer.addVertex(matrix, x1, y1, z1);
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y2, pulse));
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y1, pulse));
         vertexConsumer.addVertex(matrix, x2, y2, z2);
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y3, pulse));
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y2, pulse));
         vertexConsumer.addVertex(matrix, x3, y3, z3);
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y4, pulse));
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y3, pulse));
         vertexConsumer.addVertex(matrix, x4, y4, z4);
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alphaForHeight(y4, pulse));
     }
 
     private int alphaForHeight(float y, float pulse) {

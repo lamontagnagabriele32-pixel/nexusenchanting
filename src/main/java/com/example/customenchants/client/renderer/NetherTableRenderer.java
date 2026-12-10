@@ -59,8 +59,8 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
     private static final float GOLD_SPEED = 0.06F;
     private static final int GOLD_MAX_ALPHA = 80;
 
-    private static final float LAVA_CROP_MIN = 5.0F;
-    private static final float LAVA_CROP_MAX = 11.0F;
+    private static final float LAVA_CROP_MIN = 5.0F / 16.0F;
+    private static final float LAVA_CROP_MAX = 11.0F / 16.0F;
 
     private static final int GLOW_R = 217;
     private static final int GLOW_G = 100;
@@ -195,20 +195,19 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
 
     private void emitCube(VertexConsumer vc, Matrix4f m, float x, float y, float z, float s, int r, int g, int b, int a) {
         float x0 = x - s, x1 = x + s, y0 = y - s, y1 = y + s, z0 = z - s, z1 = z + s;
-        vc.setColor(r, g, b, a);
-        quad(vc, m, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
-        quad(vc, m, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
-        quad(vc, m, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
-        quad(vc, m, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-        quad(vc, m, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-        quad(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(vc, m, r, g, b, a, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
+        quad(vc, m, r, g, b, a, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
+        quad(vc, m, r, g, b, a, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
+        quad(vc, m, r, g, b, a, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+        quad(vc, m, r, g, b, a, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
+        quad(vc, m, r, g, b, a, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
     }
 
-    private void quad(VertexConsumer vc, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4) {
-        vc.addVertex(m, x1, y1, z1);
-        vc.addVertex(m, x2, y2, z2);
-        vc.addVertex(m, x3, y3, z3);
-        vc.addVertex(m, x4, y4, z4);
+    private void quad(VertexConsumer vc, Matrix4f m, int r, int g, int b, int a, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4) {
+        vc.addVertex(m, x1, y1, z1).setColor(r, g, b, a);
+        vc.addVertex(m, x2, y2, z2).setColor(r, g, b, a);
+        vc.addVertex(m, x3, y3, z3).setColor(r, g, b, a);
+        vc.addVertex(m, x4, y4, z4).setColor(r, g, b, a);
     }
 
     private void renderGoldShimmer(PoseStack poseStack, MultiBufferSource buffer, float time) {
@@ -236,11 +235,10 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
                     float x0 = baseX + cx * cellX, x1 = x0 + cellX;
                     float z0 = baseZ + cz * cellZ, z1 = z0 + cellZ;
 
-                    vc.setColor(r, g, b, a);
-                    vc.addVertex(m, x0, GOLD_Y, z0);
-                    vc.addVertex(m, x0, GOLD_Y, z1);
-                    vc.addVertex(m, x1, GOLD_Y, z1);
-                    vc.addVertex(m, x1, GOLD_Y, z0);
+                    vc.addVertex(m, x0, GOLD_Y, z0).setColor(r, g, b, a);
+                    vc.addVertex(m, x0, GOLD_Y, z1).setColor(r, g, b, a);
+                    vc.addVertex(m, x1, GOLD_Y, z1).setColor(r, g, b, a);
+                    vc.addVertex(m, x1, GOLD_Y, z0).setColor(r, g, b, a);
                 }
             }
         }
@@ -320,12 +318,12 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
     }
 
     private void holoVertex(VertexConsumer vc, Matrix4f m, float[] p, float[] uv, int light, int ov, int r, int g, int b, int alpha) {
+        vc.addVertex(m, p[0], p[1], p[2]);
         vc.setColor(r, g, b, alpha);
         vc.setOverlay(ov);
         vc.setLight(light);
         vc.setNormal(0.0F, 1.0F, 0.0F);
         vc.setUv(uv[0], uv[1]);
-        vc.addVertex(m, p[0], p[1], p[2]);
     }
 
     private static void blazePath(int seed, int i, float t, float radiusMul, float[] out) {
@@ -371,36 +369,36 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
 
     private void emitLavaQuad(VertexConsumer vertexConsumer, Matrix4f matrix, int packedLight, int packedOverlay, float x1, float y1, float z1, float u1v, float v1v, float x2, float y2, float z2, float u2v, float v2v, float x3, float y3, float z3, float u3v, float v3v, float x4, float y4, float z4, float u4v, float v4v) {
         // Vertex 1
+        vertexConsumer.addVertex(matrix, x1, y1, z1);
         vertexConsumer.setColor(255, 255, 255, 255);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u1v, v1v);
-        vertexConsumer.addVertex(matrix, x1, y1, z1);
 
         // Vertex 2
+        vertexConsumer.addVertex(matrix, x2, y2, z2);
         vertexConsumer.setColor(255, 255, 255, 255);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u2v, v2v);
-        vertexConsumer.addVertex(matrix, x2, y2, z2);
 
         // Vertex 3
+        vertexConsumer.addVertex(matrix, x3, y3, z3);
         vertexConsumer.setColor(255, 255, 255, 255);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u3v, v3v);
-        vertexConsumer.addVertex(matrix, x3, y3, z3);
 
         // Vertex 4
+        vertexConsumer.addVertex(matrix, x4, y4, z4);
         vertexConsumer.setColor(255, 255, 255, 255);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u4v, v4v);
-        vertexConsumer.addVertex(matrix, x4, y4, z4);
     }
 
     private void renderLavaFace(PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
@@ -411,7 +409,7 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
         float v0 = sprite.getV(LAVA_CROP_MIN);
         float v1 = sprite.getV(LAVA_CROP_MAX);
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.solid());
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
         Matrix4f matrix = poseStack.last().pose();
 
         emitLavaQuad(vertexConsumer, matrix, packedLight, packedOverlay,
@@ -454,36 +452,36 @@ public class NetherTableRenderer implements BlockEntityRenderer<NetherTableBlock
         int alpha4 = alphaForHeight(y4, pulse);
 
         // Vertex 1
+        vertexConsumer.addVertex(matrix, x1, y1, z1);
         vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha1);
         vertexConsumer.setUv(0.0F, 0.0F);
         vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
         vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix, x1, y1, z1);
 
         // Vertex 2
+        vertexConsumer.addVertex(matrix, x2, y2, z2);
         vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha2);
         vertexConsumer.setUv(1.0F, 0.0F);
         vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
         vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix, x2, y2, z2);
 
         // Vertex 3
+        vertexConsumer.addVertex(matrix, x3, y3, z3);
         vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha3);
         vertexConsumer.setUv(1.0F, 1.0F);
         vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
         vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix, x3, y3, z3);
 
         // Vertex 4
+        vertexConsumer.addVertex(matrix, x4, y4, z4);
         vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha4);
         vertexConsumer.setUv(0.0F, 1.0F);
         vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
         vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix, x4, y4, z4);
     }
 
     private int alphaForHeight(float y, float pulse) {

@@ -14,13 +14,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.WeakHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -87,7 +86,7 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
     private final float[] tmp = new float[3];
     private final int[] tmpC = new int[3];
 
-    private final Map<BlockPos, Blast> blasts = new HashMap<>();
+    private final Map<NexusTableBlockEntity, Blast> blasts = new WeakHashMap<>();
     private Blast blast;
 
     private float charge;
@@ -106,7 +105,7 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
         int seed = table.getBlockPos().hashCode();
         float t = time + (seed & 255);
 
-        blast = blasts.computeIfAbsent(table.getBlockPos().immutable(), k -> new Blast(k.hashCode()));
+        blast = blasts.computeIfAbsent(table, key -> new Blast(key.getBlockPos().hashCode()));
 
         updateFusion(t);
         blast.advance(t);
@@ -116,6 +115,7 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
         renderPortalFace(poseStack, buffer);
         renderOrbCubes(t, poseStack, buffer);
         renderLightningPass(seed, t, poseStack, buffer);
+        blast = null;
     }
 
     private void updateFusion(float t) {
@@ -233,29 +233,14 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
     private void renderPortalFace(PoseStack poseStack, MultiBufferSource buffer) {
         VertexConsumer vc = buffer.getBuffer(RenderType.endPortal());
         Matrix4f m = poseStack.last().pose();
-        com.mojang.blaze3d.vertex.PoseStack.Pose pose = poseStack.last();
-
-        // End portal face - set all required vertex attributes
-        portalVertex(vc, m, pose, PORTAL_X0, PORTAL_Y, PORTAL_Z0, 0.0F, 0.0F);
-        portalVertex(vc, m, pose, PORTAL_X0, PORTAL_Y, PORTAL_Z1, 0.0F, 1.0F);
-        portalVertex(vc, m, pose, PORTAL_X1, PORTAL_Y, PORTAL_Z1, 1.0F, 1.0F);
-        portalVertex(vc, m, pose, PORTAL_X1, PORTAL_Y, PORTAL_Z0, 1.0F, 0.0F);
-
-        portalVertex(vc, m, pose, PORTAL_X1, PORTAL_Y, PORTAL_Z0, 1.0F, 0.0F);
-        portalVertex(vc, m, pose, PORTAL_X1, PORTAL_Y, PORTAL_Z1, 1.0F, 1.0F);
-        portalVertex(vc, m, pose, PORTAL_X0, PORTAL_Y, PORTAL_Z1, 0.0F, 1.0F);
-        portalVertex(vc, m, pose, PORTAL_X0, PORTAL_Y, PORTAL_Z0, 0.0F, 0.0F);
-    }
-
-    private void portalVertex(VertexConsumer vc, Matrix4f m, com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, float u, float v) {
-        vc.setColor(255, 255, 255, 255);
-        vc.setOverlay(OverlayTexture.NO_OVERLAY);
-        vc.setLight(LightTexture.FULL_BRIGHT);
-        vc.setNormal(pose, 0.0F, 1.0F, 0.0F);
-        vc.setUv(u, v);
-        vc.setUv1(0, 0);
-        vc.setUv2(0, 0);
-        vc.addVertex(m, x, y, z);
+        vc.addVertex(m, PORTAL_X0, PORTAL_Y, PORTAL_Z0);
+        vc.addVertex(m, PORTAL_X0, PORTAL_Y, PORTAL_Z1);
+        vc.addVertex(m, PORTAL_X1, PORTAL_Y, PORTAL_Z1);
+        vc.addVertex(m, PORTAL_X1, PORTAL_Y, PORTAL_Z0);
+        vc.addVertex(m, PORTAL_X1, PORTAL_Y, PORTAL_Z0);
+        vc.addVertex(m, PORTAL_X1, PORTAL_Y, PORTAL_Z1);
+        vc.addVertex(m, PORTAL_X0, PORTAL_Y, PORTAL_Z1);
+        vc.addVertex(m, PORTAL_X0, PORTAL_Y, PORTAL_Z0);
     }
 
     private void renderOrbCubes(float t, PoseStack poseStack, MultiBufferSource buffer) {
@@ -302,18 +287,16 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
     }
 
     private void texVertex(VertexConsumer vc, Matrix4f m, com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, float u, float v, int r, int g, int b, int a) {
+        vc.addVertex(m, x, y, z);
         vc.setColor(r, g, b, a);
         vc.setOverlay(OverlayTexture.NO_OVERLAY);
         vc.setLight(LightTexture.FULL_BRIGHT);
         vc.setNormal(pose, 0.0F, 1.0F, 0.0F);
         vc.setUv(u, v);
-        vc.setUv1(0, 0);
-        vc.setUv2(0, 0);
-        vc.addVertex(m, x, y, z);
     }
 
     private void renderLightningPass(int seed, float t, PoseStack poseStack, MultiBufferSource buffer) {
-        VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+        VertexConsumer vc = buffer.getBuffer(RenderType.lightning());
         Matrix4f m = poseStack.last().pose();
         com.mojang.blaze3d.vertex.PoseStack.Pose pose = poseStack.last();
 
@@ -489,14 +472,9 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
     }
 
     private static void vtx(VertexConsumer vc, Matrix4f m, com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, int r, int g, int b, int a) {
-        vc.setColor(r, g, b, a);
-        vc.setOverlay(OverlayTexture.NO_OVERLAY);
-        vc.setLight(LightTexture.FULL_BRIGHT);
-        vc.setNormal(pose, 0.0F, 1.0F, 0.0F);
-        vc.setUv(0.0F, 0.0F);
-        vc.setUv1(0, 0);
-        vc.setUv2(0, 0);
         vc.addVertex(m, x, y, z);
+        vc.setColor(r, g, b, a);
+
     }
 
     private void emitCube(VertexConsumer vc, Matrix4f m, com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, float s, int r, int g, int b, int a) {
@@ -527,14 +505,9 @@ public class NexusTableRenderer implements BlockEntityRenderer<NexusTableBlockEn
     }
 
     private void lightningVertex(VertexConsumer vc, Matrix4f m, com.mojang.blaze3d.vertex.PoseStack.Pose pose, float x, float y, float z, int r, int g, int b, int a) {
-        vc.setColor(r, g, b, a);
-        vc.setOverlay(OverlayTexture.NO_OVERLAY);
-        vc.setLight(LightTexture.FULL_BRIGHT);
-        vc.setNormal(pose, 0.0F, 1.0F, 0.0F);
-        vc.setUv(0.0F, 0.0F);
-        vc.setUv1(0, 0);
-        vc.setUv2(0, 0);
         vc.addVertex(m, x, y, z);
+        vc.setColor(r, g, b, a);
+
     }
 
     private static float rnd(int seed, int i, int k) {

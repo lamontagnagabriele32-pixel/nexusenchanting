@@ -48,8 +48,8 @@ public class OceanTableRenderer implements BlockEntityRenderer<OceanTableBlockEn
     private static final float GLOW_Z0 = 5.001F / 16.0F;
     private static final float GLOW_Z1 = 10.999F / 16.0F;
 
-    private static final float WATER_CROP_MIN = 5.0F;
-    private static final float WATER_CROP_MAX = 11.0F;
+    private static final float WATER_CROP_MIN = 5.0F / 16.0F;
+    private static final float WATER_CROP_MAX = 11.0F / 16.0F;
 
     private static final int WATER_R = 50;
     private static final int WATER_G = 130;
@@ -230,7 +230,7 @@ public class OceanTableRenderer implements BlockEntityRenderer<OceanTableBlockEn
         float v0 = sprite.getV(WATER_CROP_MIN);
         float v1 = sprite.getV(WATER_CROP_MAX);
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.translucent());
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
         Matrix4f matrix = poseStack.last().pose();
 
         emitWaterQuad(vertexConsumer, matrix, packedLight, packedOverlay,
@@ -248,40 +248,40 @@ public class OceanTableRenderer implements BlockEntityRenderer<OceanTableBlockEn
 
     private void emitWaterQuad(VertexConsumer vertexConsumer, Matrix4f matrix, int packedLight, int packedOverlay, float x1, float y1, float z1, float u1v, float v1v, float x2, float y2, float z2, float u2v, float v2v, float x3, float y3, float z3, float u3v, float v3v, float x4, float y4, float z4, float u4v, float v4v) {
         // Vertex 1
+        vertexConsumer.addVertex(matrix, x1, y1, z1);
         vertexConsumer.setColor(WATER_R, WATER_G, WATER_B, WATER_ALPHA);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u1v, v1v);
-        vertexConsumer.addVertex(matrix, x1, y1, z1);
 
         // Vertex 2
+        vertexConsumer.addVertex(matrix, x2, y2, z2);
         vertexConsumer.setColor(WATER_R, WATER_G, WATER_B, WATER_ALPHA);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u2v, v2v);
-        vertexConsumer.addVertex(matrix, x2, y2, z2);
 
         // Vertex 3
+        vertexConsumer.addVertex(matrix, x3, y3, z3);
         vertexConsumer.setColor(WATER_R, WATER_G, WATER_B, WATER_ALPHA);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u3v, v3v);
-        vertexConsumer.addVertex(matrix, x3, y3, z3);
 
         // Vertex 4
+        vertexConsumer.addVertex(matrix, x4, y4, z4);
         vertexConsumer.setColor(WATER_R, WATER_G, WATER_B, WATER_ALPHA);
         vertexConsumer.setOverlay(packedOverlay);
         vertexConsumer.setLight(packedLight);
         vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.setUv(u4v, v4v);
-        vertexConsumer.addVertex(matrix, x4, y4, z4);
     }
 
     private void renderGlowCube(PoseStack poseStack, MultiBufferSource buffer, float pulse) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(TrahsyRenderTypes.additiveGlow());
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lightning());
         Matrix4f matrix = poseStack.last().pose();
         float x0 = GLOW_X0, x1 = GLOW_X1;
         float y0 = GLOW_Y0, y1 = GLOW_Y1;
@@ -306,36 +306,20 @@ public class OceanTableRenderer implements BlockEntityRenderer<OceanTableBlockEn
         int alpha4 = alphaForHeight(y4, pulse);
 
         // Vertex 1
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha1);
-        vertexConsumer.setUv(0.0F, 0.0F);
-        vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
-        vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
-        vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.addVertex(matrix, x1, y1, z1);
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha1);
 
         // Vertex 2
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha2);
-        vertexConsumer.setUv(1.0F, 0.0F);
-        vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
-        vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
-        vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.addVertex(matrix, x2, y2, z2);
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha2);
 
         // Vertex 3
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha3);
-        vertexConsumer.setUv(1.0F, 1.0F);
-        vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
-        vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
-        vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.addVertex(matrix, x3, y3, z3);
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha3);
 
         // Vertex 4
-        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha4);
-        vertexConsumer.setUv(0.0F, 1.0F);
-        vertexConsumer.setOverlay(OverlayTexture.NO_OVERLAY);
-        vertexConsumer.setLight(LightTexture.FULL_BRIGHT);
-        vertexConsumer.setNormal(0.0F, 1.0F, 0.0F);
         vertexConsumer.addVertex(matrix, x4, y4, z4);
+        vertexConsumer.setColor(GLOW_R, GLOW_G, GLOW_B, alpha4);
     }
 
     private int alphaForHeight(float y, float pulse) {

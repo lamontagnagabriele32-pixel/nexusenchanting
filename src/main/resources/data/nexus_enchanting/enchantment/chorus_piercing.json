@@ -17,5 +17,9 @@
   "slots": [
     "mainhand"
   ],
-  "effects": {}
+  "effects": {
+    "minecraft:projectile_piercing": [
+      { "effect": { "type": "minecraft:add", "value": 1.0 } }
+    ]
+  }
 }

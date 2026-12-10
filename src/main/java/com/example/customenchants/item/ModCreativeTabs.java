@@ -2,7 +2,8 @@ package com.example.customenchants.item;
 
 import com.example.customenchants.CustomEnchantsMod;
 import com.example.customenchants.block.ModBlocks;
-import com.example.customenchants.enchantment.EnchantUsageIcons;
+import com.example.customenchants.enchantment.EnchantObjectCategory;
+import com.example.customenchants.enchantment.EnchantObjectCategory.Category;
 import com.example.customenchants.enchantment.ModEnchantmentPool;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -22,20 +23,30 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.List;
 
 /**
- * Back to a single tab (the earlier round split this into 9 separate tabs on the sidebar, which
- * wasn't what was wanted - the subdivision needs to be INSIDE the one tab, not a row of extra tab
- * icons). The 75 enchanted books are grouped into contiguous blocks by "usable on..." category
- * (same categories as the tooltip icon), each block preceded by a gray stained-glass-pane "header"
- * item carrying that category's name (e.g. "Weapon Enchantments") as its custom display name -
- * stained glass has no other use in this mod so it reads clearly as a label, not as another real
- * item to pick up.
+ * Single tab (the subdivision lives INSIDE this one tab, not as extra sidebar tabs), now organized
+ * as a 3-level hierarchy: THEME (Ocean/Nether/Void/Skulk/Nexus - the 5 physical enchanting tables,
+ * same order as {@link ModEnchantmentPool#BY_INDEX}) -> OBJECT CATEGORY (Armor/Weapons/Tools/
+ * Ranged/Other - which real items the enchantment can go on, per {@link EnchantObjectCategory}) ->
+ * the enchanted books themselves.
  *
- * Every row is self-labeled: slot 0 of EVERY row that belongs to a category carries that
- * category's name (not just the first row of a multi-row category), so scrolling through it's
- * never ambiguous which category a given row belongs to - a category with more enchantments than
- * fit in one row (8 item slots, since slot 0 is the label) simply continues on a new row that
- * repeats the same label, rather than running its items into an unlabeled continuation row. One
- * full blank row separates one category from the next.
+ * This replaces the previous single-level "usable on..." grouping (which used the hand-maintained
+ * EnchantUsageIcons#BY_ID map and ignored theme entirely) because that flat structure mixed all 5
+ * themes together under one "Chestplate"/"Boots"/etc. block. The object-category split within each
+ * theme is now derived dynamically from each enchantment's real supported_items via
+ * EnchantObjectCategory - no per-enchant-id branch here or there.
+ *
+ * Layout: one row per (theme, category) pair - theme header row (its own label row, shown once,
+ * right before that theme's first non-empty category), then one row per non-empty category: slot 0
+ * is the category's label, followed by up to 8 of its enchanted books (categories with more than 8
+ * - only Nether/Armor and Void/Armor - show their first 8 and drop the rest, consistent with every
+ * other category in this tab; use /nexustest books in-game for the complete list of all 75). Empty
+ * categories are skipped entirely, never shown as an empty row. One full blank row separates one
+ * theme's block from the next.
+ *
+ * An enchantment usable on more than one object category (Magnetize: Tools+Weapons+Ranged;
+ * Vibrant Mark: Weapons+Ranged) appears once in EACH matching category's row within its theme -
+ * this is just the same single registered Enchantment shown as another ItemStack, not a second
+ * registration.
  */
 public final class ModCreativeTabs {
 
@@ -45,16 +56,24 @@ public final class ModCreativeTabs {
     /** The creative inventory's item grid is 9 slots wide. */
     private static final int GRID_WIDTH = 9;
 
-    /** Category keys in display order, each matching an EnchantUsageIcons category and an
-     *  "itemGroup.nexus_enchanting.<key>" translation already defined in en_us/it_it. */
-    private static final List<String> CATEGORY_ORDER = List.of(
-            "weapon", "tool", "bow", "helmet", "chestplate", "boots", "shield", "fishing_rod", "armor"
-    );
+    /** Theme lang keys, in the exact same order as {@link ModEnchantmentPool#BY_INDEX} (Ocean,
+     *  Nether, Void, Skulk, Nexus) - index-for-index, so themeIndex doubles as the lookup into
+     *  both lists. */
+    private static final List<String> THEME_LANG_KEYS = List.of("ocean", "nether", "void", "skulk", "nexus");
 
-    /** EnchantUsageIcons uses "sword" for the weapon group - everything else matches its own
-     *  langKey 1:1. */
-    private static String toIconCategory(String langKey) {
-        return "weapon".equals(langKey) ? "sword" : langKey;
+    /** Object categories in display order within a theme - Armor, Weapons, Tools, Ranged, then
+     *  Other for anything fitting none of those four. */
+    private static final List<Category> CATEGORY_ORDER =
+            List.of(Category.ARMOR, Category.WEAPONS, Category.TOOLS, Category.RANGED, Category.OTHER);
+
+    private static String categoryLangKey(Category category) {
+        return switch (category) {
+            case ARMOR -> "armor";
+            case WEAPONS -> "weapons";
+            case TOOLS -> "tools";
+            case RANGED -> "ranged";
+            case OTHER -> "other";
+        };
     }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = TABS.register("main",
@@ -76,12 +95,22 @@ public final class ModCreativeTabs {
                         HolderLookup.RegistryLookup<Enchantment> lookup =
                                 params.holders().lookupOrThrow(Registries.ENCHANTMENT);
 
-                        for (String langKey : CATEGORY_ORDER) {
-                            List<ItemStack> books = booksForCategory(lookup, toIconCategory(langKey));
-                            if (books.isEmpty()) continue;
+                        for (int themeIndex = 0; themeIndex < ModEnchantmentPool.BY_INDEX.size(); themeIndex++) {
+                            List<ResourceKey<Enchantment>> themePool = ModEnchantmentPool.BY_INDEX.get(themeIndex);
+                            String themeLangKey = THEME_LANG_KEYS.get(themeIndex);
 
-                            acceptCategoryRows(output, langKey, books);
-                            addBlankRow(output);
+                            boolean themeHeaderShown = false;
+                            for (Category category : CATEGORY_ORDER) {
+                                List<ItemStack> books = booksForThemeAndCategory(lookup, themePool, category);
+                                if (books.isEmpty()) continue;
+
+                                if (!themeHeaderShown) {
+                                    addThemeHeaderRow(output, themeLangKey);
+                                    themeHeaderShown = true;
+                                }
+                                acceptCategoryRows(output, categoryLangKey(category), books);
+                            }
+                            if (themeHeaderShown) addBlankRow(output);
                         }
                     })
                     .build());
@@ -99,19 +128,17 @@ public final class ModCreativeTabs {
         }
     }
 
-    /** Lays out {@code books} as one or more full rows, each starting with {@code langKey}'s
-     *  label repeated in slot 0, followed by up to {@link #GRID_WIDTH} - 1 books, padded with
-     *  blank filler if the last row isn't full - so every row is individually labeled, not just
-     *  the first one of a category that spans several rows. */
-    private static void acceptCategoryRows(CreativeModeTab.Output output, String langKey, List<ItemStack> books) {
+    /** Lays out {@code books} as EXACTLY one row: the category's label in slot 0, followed by up
+     *  to {@link #GRID_WIDTH} - 1 books. A category with more enchantments than fit shows only the
+     *  first ones and drops the rest - one row per category, always, no overflow onto a second row
+     *  (use /nexustest books in-game for the complete list of every enchantment). */
+    private static void acceptCategoryRows(CreativeModeTab.Output output, String categoryLangKey, List<ItemStack> books) {
         int itemsPerRow = GRID_WIDTH - 1;
-        for (int start = 0; start < books.size(); start += itemsPerRow) {
-            List<ItemStack> chunk = books.subList(start, Math.min(start + itemsPerRow, books.size()));
-            output.accept(categoryHeader(langKey));
-            output.acceptAll(chunk);
-            for (int pad = 1 + chunk.size(); pad < GRID_WIDTH; pad++) {
-                output.accept(blankFiller());
-            }
+        List<ItemStack> shown = books.subList(0, Math.min(itemsPerRow, books.size()));
+        output.accept(categoryHeader(categoryLangKey));
+        output.acceptAll(shown);
+        for (int pad = 1 + shown.size(); pad < GRID_WIDTH; pad++) {
+            output.accept(blankFiller());
         }
     }
 
@@ -124,38 +151,61 @@ public final class ModCreativeTabs {
     }
 
     /** A full row of nothing but blank filler, used as a visible empty-row separator between one
-     *  category's block and the next (e.g. "Bow" row, then a blank row, then "Chestplate" row). */
+     *  theme's block and the next. */
     private static void addBlankRow(CreativeModeTab.Output output) {
         for (int i = 0; i < GRID_WIDTH; i++) {
             output.accept(blankFiller());
         }
     }
 
-    /** A non-functional gray stained-glass pane whose only purpose is to carry a bold yellow
-     *  category name right before that category's books in the tab's item grid. */
-    private static ItemStack categoryHeader(String langKey) {
+    /** A non-functional gray stained-glass pane carrying the theme's name (Ocean/Nether/Void/
+     *  Skulk/Nexus) - styled distinctly (aqua, bold, underlined) from the plain yellow-bold
+     *  category headers below it, so it reads as the top-level heading of the block that follows. */
+    private static ItemStack themeHeader(String themeLangKey) {
         ItemStack header = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
         header.set(DataComponents.CUSTOM_NAME,
-                Component.translatable("itemGroup.nexus_enchanting." + langKey)
+                Component.translatable("itemGroup.nexus_enchanting.theme." + themeLangKey)
+                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD, ChatFormatting.UNDERLINE));
+        return header;
+    }
+
+    /** One full row carrying only the theme's header pane in slot 0, blank-filled otherwise. */
+    private static void addThemeHeaderRow(CreativeModeTab.Output output, String themeLangKey) {
+        output.accept(themeHeader(themeLangKey));
+        for (int i = 1; i < GRID_WIDTH; i++) {
+            output.accept(blankFiller());
+        }
+    }
+
+    /** A non-functional gray stained-glass pane whose only purpose is to carry a bold yellow
+     *  object-category name right before that category's books in the tab's item grid. */
+    private static ItemStack categoryHeader(String categoryLangKey) {
+        ItemStack header = new ItemStack(Items.GRAY_STAINED_GLASS_PANE);
+        header.set(DataComponents.CUSTOM_NAME,
+                Component.translatable("itemGroup.nexus_enchanting.category." + categoryLangKey)
                         .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
         return header;
     }
 
-    /** One max-level enchanted book per enchantment whose EnchantUsageIcons category matches. */
-    private static List<ItemStack> booksForCategory(HolderLookup.RegistryLookup<Enchantment> lookup, String category) {
+    /** One max-level enchanted book per enchantment in {@code themePool} whose real object
+     *  categories (per {@link EnchantObjectCategory#categoriesFor}) include {@code category}. A
+     *  multi-target enchantment contributes one book here for EVERY matching category it's called
+     *  for with - still the same single registered Enchantment, just shown more than once. */
+    private static List<ItemStack> booksForThemeAndCategory(
+            HolderLookup.RegistryLookup<Enchantment> lookup,
+            List<ResourceKey<Enchantment>> themePool,
+            Category category
+    ) {
         List<ItemStack> books = new java.util.ArrayList<>();
-        for (var pool : ModEnchantmentPool.BY_INDEX) {
-            for (ResourceKey<Enchantment> key : pool) {
-                String bookCategory = EnchantUsageIcons.get(key.location().getPath());
-                if (!category.equals(bookCategory)) continue;
+        for (ResourceKey<Enchantment> key : themePool) {
+            Holder<Enchantment> holder = lookup.getOrThrow(key);
+            if (!EnchantObjectCategory.categoriesFor(holder.value()).contains(category)) continue;
 
-                Holder<Enchantment> holder = lookup.getOrThrow(key);
-                ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-                ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-                mutable.set(holder, holder.value().getMaxLevel());
-                book.set(DataComponents.STORED_ENCHANTMENTS, mutable.toImmutable());
-                books.add(book);
-            }
+            ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+            ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            mutable.set(holder, holder.value().getMaxLevel());
+            book.set(DataComponents.STORED_ENCHANTMENTS, mutable.toImmutable());
+            books.add(book);
         }
         return books;
     }

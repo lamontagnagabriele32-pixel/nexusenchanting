@@ -11,7 +11,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -24,8 +23,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.UUID;
-
 /**
  * Central home for every enchantment mechanic that cannot be expressed through a vanilla
  * data-driven enchantment "effect component" alone (percentage procs, teleports, timed buffs...).
@@ -35,17 +32,17 @@ import java.util.UUID;
  */
 public class EnchantmentEventHandler {
 
-    private static final UUID VELOCITY_MODIFIER_ID = UUID.fromString("6f3e2c2a-6e77-4e2a-9a2e-000000000001");
-
     // ---------------------------------------------------------------- combat: attacker-side procs
 
     @SubscribeEvent
     public void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
         LivingEntity victim = event.getEntity();
-        if (!(source.getEntity() instanceof LivingEntity attacker)) return;
+        if (!(source.getEntity() instanceof LivingEntity attacker) || event.getNewDamage() <= 0) return;
+        ItemStack weapon = source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+                ? arrow.getWeaponItem()
+                : source.getDirectEntity() == attacker ? attacker.getMainHandItem() : ItemStack.EMPTY;
 
-        ItemStack weapon = attacker.getMainHandItem();
         long now = attacker.level().getGameTime();
 
         // Lightning Strike
@@ -142,42 +139,32 @@ public class EnchantmentEventHandler {
     }
 
     private void applyVelocity(ServerPlayer player) {
-        if (!Config.ENABLE_VELOCITY.get()) return;
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        int lvl = ModEnchantments.levelOn(player, ModEnchantments.VELOCITY, boots);
-        setOrClearModifier(player, Attributes.MOVEMENT_SPEED, VELOCITY_MODIFIER_ID, "nexus_enchanting:velocity",
-                lvl > 0 ? lvl * Config.VELOCITY_BONUS_PER_LEVEL.get() : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        int level = Config.ENABLE_VELOCITY.get()
+                ? ModEnchantments.levelOnEquipment(player, ModEnchantments.VELOCITY) : 0;
+        setOrClearModifier(player, Attributes.MOVEMENT_SPEED, "nexus_enchanting:velocity",
+                level * Config.VELOCITY_BONUS_PER_LEVEL.get());
     }
 
     private void applyHydrodynamics(ServerPlayer player) {
-        if (!Config.ENABLE_HYDRODYNAMICS.get()) return;
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        int lvl = ModEnchantments.levelOn(player, ModEnchantments.HYDRODYNAMICS, boots);
-        if (lvl <= 0 || !player.isInWater()) return;
-
-        // Swimming speed doesn't respond much to the generic movement_speed attribute in vanilla,
-        // so this boosts the actual horizontal swim velocity directly each tick instead - much more
-        // noticeable in practice.
-        net.minecraft.world.phys.Vec3 delta = player.getDeltaMovement();
-        double horizontalSq = delta.x * delta.x + delta.z * delta.z;
-        if (horizontalSq < 1.0E-5) return;
-        double boost = 1.0 + lvl * Config.HYDRODYNAMICS_BONUS_PER_LEVEL.get();
-        player.setDeltaMovement(delta.x * boost, delta.y, delta.z * boost);
+        int level = Config.ENABLE_HYDRODYNAMICS.get()
+                ? ModEnchantments.levelOnEquipment(player, ModEnchantments.HYDRODYNAMICS) : 0;
+        setOrClearModifier(player, net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED, "nexus_enchanting:hydrodynamics",
+                level * Config.HYDRODYNAMICS_BONUS_PER_LEVEL.get());
     }
 
     private void setOrClearModifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-                                     UUID id, String name, double amount, AttributeModifier.Operation op) {
+                                     String name, double amount) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) return;
-        net.minecraft.resources.ResourceLocation resId = net.minecraft.resources.ResourceLocation.parse(name);
-        AttributeModifier existing = instance.getModifier(resId);
+        var id = net.minecraft.resources.ResourceLocation.parse(name);
+        AttributeModifier existing = instance.getModifier(id);
         if (amount <= 0) {
-            if (existing != null) instance.removeModifier(resId);
+            if (existing != null) instance.removeModifier(id);
             return;
         }
         if (existing != null && existing.amount() == amount) return;
-        if (existing != null) instance.removeModifier(resId);
-        instance.addTransientModifier(new AttributeModifier(resId, amount, op));
+        if (existing != null) instance.removeModifier(id);
+        instance.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
     private void applyRegeneration(ServerPlayer player) {
@@ -234,14 +221,15 @@ public class EnchantmentEventHandler {
 
     // ---------------------------------------------------------------- soulbound (death XP retention)
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!Config.ENABLE_SOULBOUND.get()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
+                || player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)
+                || !Config.ENABLE_SOULBOUND.get()) return;
         int lvl = ModEnchantments.levelOnEquipment(player, ModEnchantments.SOULBOUND);
         if (lvl <= 0) return;
         double keepPercent = Math.min(1.0, lvl * Config.SOULBOUND_XP_KEPT_PER_LEVEL.get());
-        int kept = (int) Math.round(player.totalExperience * keepPercent);
+        int kept = (int) Math.round(com.example.customenchants.util.ExperienceMath.currentPoints(player.experienceLevel, player.experienceProgress) * keepPercent);
         player.getPersistentData().putInt("nexus_enchanting_soulbound_xp", kept);
         // Also remember the percent so the XP-drop event below can shrink the orbs that spill on
         // the ground by the same fraction - without this, the player got the "kept" XP back AND
@@ -278,7 +266,7 @@ public class EnchantmentEventHandler {
     public void onBlockDrops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
         if (!Config.ENABLE_MAGNETIZE.get()) return;
         if (!(event.getBreaker() instanceof ServerPlayer player)) return;
-        int lvl = ModEnchantments.levelOn(player, ModEnchantments.MAGNETIZE, player.getMainHandItem());
+        int lvl = ModEnchantments.levelOn(player, ModEnchantments.MAGNETIZE, event.getTool());
         if (lvl <= 0) return;
         insertDropsIntoInventory(player, event.getDrops());
     }
@@ -287,7 +275,10 @@ public class EnchantmentEventHandler {
     public void onLivingDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
         if (!Config.ENABLE_MAGNETIZE.get()) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        int lvl = ModEnchantments.levelOn(player, ModEnchantments.MAGNETIZE, player.getMainHandItem());
+        var direct = event.getSource().getDirectEntity();
+        ItemStack weapon = direct instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+                ? arrow.getWeaponItem() : direct == player ? player.getMainHandItem() : ItemStack.EMPTY;
+        int lvl = ModEnchantments.levelOn(player, ModEnchantments.MAGNETIZE, weapon);
         if (lvl <= 0) return;
         insertDropsIntoInventory(player, event.getDrops());
     }

@@ -20,7 +20,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
@@ -43,7 +44,8 @@ public class OceanEnchantmentHandler {
     public void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
         LivingEntity victim = event.getEntity();
-        if (!(source.getEntity() instanceof LivingEntity attacker)) return;
+        if (!(source.getEntity() instanceof LivingEntity attacker)
+                || source.getDirectEntity() != attacker || event.getNewDamage() <= 0) return;
 
         if (Config.ENABLE_UNDERTOW.get() && victim.isInWater()) {
             ItemStack weapon = attacker.getMainHandItem();
@@ -103,22 +105,28 @@ public class OceanEnchantmentHandler {
 
     // ---------------------------------------------------------------- Dredger (pull nearby items when mining underwater)
 
-    @SubscribeEvent
-    public void onBlockBreakDredger(BlockEvent.BreakEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onBlockBreakDredger(BlockDropsEvent event) {
         if (!Config.ENABLE_DREDGER.get()) return;
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
+        if (!(event.getBreaker() instanceof ServerPlayer player)) return;
         if (!player.isInWater()) return;
-        int lvl = ModEnchantments.levelOn(player, ModEnchantments.DREDGER, player.getMainHandItem());
+        int lvl = ModEnchantments.levelOn(player, ModEnchantments.DREDGER, event.getTool());
         if (lvl <= 0) return;
         if (player.getRandom().nextDouble() >= lvl * Config.DREDGER_CHANCE_PER_LEVEL.get()) return;
 
         double radius = lvl * Config.DREDGER_RADIUS_PER_LEVEL.get();
         AABB box = new AABB(event.getPos()).inflate(radius);
-        for (net.minecraft.world.entity.item.ItemEntity itemEntity : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
-            Vec3 pull = player.position().subtract(itemEntity.position());
-            if (pull.lengthSqr() < 1.0E-4) continue;
-            itemEntity.setDeltaMovement(itemEntity.getDeltaMovement().add(pull.normalize().scale(0.15)));
+        for (var item : event.getDrops()) pullDrop(player, item);
+        for (var item : player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box)) {
+            pullDrop(player, item);
         }
+    }
+
+    private static void pullDrop(ServerPlayer player, net.minecraft.world.entity.item.ItemEntity item) {
+        Vec3 pull = player.position().subtract(item.position());
+        if (pull.lengthSqr() < 1.0E-4) return;
+        item.setDeltaMovement(item.getDeltaMovement().add(pull.normalize().scale(0.15)));
+        item.hurtMarked = true;
     }
 
     // ---------------------------------------------------------------- per-tick: Tidal Step, Depthbound, Leviathan's Wake
@@ -153,8 +161,7 @@ public class OceanEnchantmentHandler {
     }
 
     private void applyDepthbound(ServerPlayer player) {
-        if (!Config.ENABLE_DEPTHBOUND.get()) return;
-        int lvl = ModEnchantments.levelOnEquipment(player, ModEnchantments.DEPTHBOUND);
+        int lvl = Config.ENABLE_DEPTHBOUND.get() ? ModEnchantments.levelOnEquipment(player, ModEnchantments.DEPTHBOUND) : 0;
         AttributeInstance kb = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (lvl <= 0 || !player.isUnderWater()) {
             if (kb != null) {
@@ -180,8 +187,8 @@ public class OceanEnchantmentHandler {
         if (depth >= Config.DEPTHBOUND_VERY_DEEP_THRESHOLD.get()) {
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false));
         }
-        if (depth >= Config.DEPTHBOUND_EXTREME_THRESHOLD.get() && player.tickCount % 100 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 60, 0, true, false));
+        if (depth >= Config.DEPTHBOUND_EXTREME_THRESHOLD.get() && player.tickCount % 40 == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, true, false));
         }
     }
 
@@ -204,11 +211,13 @@ public class OceanEnchantmentHandler {
         for (LivingEntity nearby : player.level().getEntitiesOfClass(LivingEntity.class, box)) {
             if (nearby == player) continue;
             nearby.setDeltaMovement(nearby.getDeltaMovement().add(sideways.scale(0.1)));
+            nearby.hurtMarked = true;
             nearby.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
             affectedAnything = true;
         }
         for (Boat boat : player.level().getEntitiesOfClass(Boat.class, box)) {
             boat.setDeltaMovement(boat.getDeltaMovement().add(travelDir.scale(0.03)));
+            boat.hurtMarked = true;
         }
         if (affectedAnything && player.level() instanceof ServerLevel sl && player.tickCount % 10 == 0) {
             sl.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, player.getX(), player.getY() + 0.3, player.getZ(), 6, 0.4, 0.1, 0.4, 0.02);

@@ -37,6 +37,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue LAST_STAND_HEALTH_THRESHOLD;
     public static final ModConfigSpec.IntValue LAST_STAND_COOLDOWN_TICKS;
     public static final ModConfigSpec.IntValue LAST_STAND_DURATION_TICKS;
+    public static final ModConfigSpec.IntValue REALITY_ANCHOR_COOLDOWN_TICKS;
 
     public static final ModConfigSpec.DoubleValue HYDRODYNAMICS_BONUS_PER_LEVEL;
     public static final ModConfigSpec.IntValue REGENERATION_NO_DAMAGE_TICKS;
@@ -64,7 +65,6 @@ public final class Config {
     public static final ModConfigSpec.IntValue SOULFLARE_BURN_TICKS;
     public static final ModConfigSpec.DoubleValue MAGMAHEART_MAX_HEAT;
     public static final ModConfigSpec.DoubleValue MAGMAHEART_STORE_RATIO;
-    public static final ModConfigSpec.IntValue INFERNAL_RECALL_DOUBLE_TAP_WINDOW;
     public static final ModConfigSpec.DoubleValue PYROCLASM_MIN_FALL_DISTANCE;
     public static final ModConfigSpec.IntValue ASHBOUND_DURATION_TICKS;
     public static final ModConfigSpec.IntValue ASHBOUND_COOLDOWN_TICKS;
@@ -99,6 +99,11 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue ENABLE_PYROCLASM;
     public static final ModConfigSpec.BooleanValue ENABLE_ASHBOUND;
 
+    public static final ModConfigSpec.BooleanValue ENABLE_REALITY_ANCHOR;
+    public static final ModConfigSpec.BooleanValue ENABLE_PARADOX;
+    public static final ModConfigSpec.BooleanValue ENABLE_NEXUS_RESONANCE;
+    public static final ModConfigSpec.BooleanValue ENABLE_BARRIER;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -131,6 +136,7 @@ public final class Config {
         LAST_STAND_HEALTH_THRESHOLD = b.defineInRange("lastStandHealthThresholdPercent", 0.25, 0, 1);
         LAST_STAND_COOLDOWN_TICKS = b.defineInRange("lastStandCooldownTicks", 1200, 0, 24000);
         LAST_STAND_DURATION_TICKS = b.defineInRange("lastStandDurationTicks", 150, 0, 2000);
+        REALITY_ANCHOR_COOLDOWN_TICKS = b.defineInRange("realityAnchorCooldownTicks", 300, 0, 12000);
         b.pop();
 
         b.comment("Movement/sustain group: Hydrodynamics, Aquatic Vision, Regeneration, Velocity").push("aquatic");
@@ -164,7 +170,6 @@ public final class Config {
         SOULFLARE_BURN_TICKS = b.defineInRange("soulflareBurnTicks", 80, 0, 1200);
         MAGMAHEART_MAX_HEAT = b.defineInRange("magmaheartMaxHeat", 12.0, 0, 60);
         MAGMAHEART_STORE_RATIO = b.defineInRange("magmaheartStoreRatio", 0.5, 0, 1);
-        INFERNAL_RECALL_DOUBLE_TAP_WINDOW = b.defineInRange("infernalRecallDoubleTapWindowTicks", 25, 1, 60);
         PYROCLASM_MIN_FALL_DISTANCE = b.defineInRange("pyroclasmMinFallDistance", 5.0, 1, 50);
         ASHBOUND_DURATION_TICKS = b.defineInRange("ashboundDurationTicks", 100, 20, 1200);
         ASHBOUND_COOLDOWN_TICKS = b.defineInRange("ashboundCooldownTicks", 24000, 0, 100000);
@@ -199,6 +204,14 @@ public final class Config {
         ENABLE_INFERNAL_RECALL = b.define("infernalRecall", true);
         ENABLE_PYROCLASM = b.define("pyroclasm", true);
         ENABLE_ASHBOUND = b.define("ashbound", true);
+        b.pop();
+
+        b.comment("Nexus theme: Reality Anchor, Paradox, Nexus Resonance, Barrier, Time Break").push("nexus");
+        ENABLE_REALITY_ANCHOR = b.define("realityAnchor", true);
+        ENABLE_PARADOX = b.define("paradox", true);
+        ENABLE_NEXUS_RESONANCE = b.define("nexusResonance", true);
+        ENABLE_BARRIER = b.define("barrier", true);
+        // ENABLE_TIME_BREAK is defined in the master switches section above
         b.pop();
 
         SPEC = b.build();

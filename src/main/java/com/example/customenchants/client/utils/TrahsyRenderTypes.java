@@ -43,14 +43,14 @@ public class TrahsyRenderTypes extends RenderType {
                     false,
                     true,
                     CompositeState.builder()
-                            .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                            .setTextureState(NO_TEXTURE)
-                            .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                            .setShaderState(RENDERTYPE_EYES_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                            .setTransparencyState(LIGHTNING_TRANSPARENCY)
                             .setCullState(NO_CULL)
                             .setWriteMaskState(COLOR_WRITE)
                             .createCompositeState(false)));
 
     public static RenderType additiveGlow() {
-        return ADDITIVE_GLOW_FN.apply(ResourceLocation.fromNamespaceAndPath("minecraft", "missingno"));
+        return ADDITIVE_GLOW_FN.apply(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/conduit/cage.png"));
     }
 }

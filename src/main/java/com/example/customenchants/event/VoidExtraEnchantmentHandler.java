@@ -1,45 +1,26 @@
 package com.example.customenchants.event;
 
 import com.example.customenchants.enchantment.ModEnchantments;
-import com.example.customenchants.util.CooldownStore;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/**
- * 10 extra "Void" one-liner enchantments.
- *
- * Honest simplifications:
- * - Chorus Piercing: true "arrows pass through blocks" would need custom projectile physics; this
- *   grants vanilla piercing (through multiple entities) instead as a thematic stand-in.
- * - Dimensional Anchor: fixed after feedback that this felt identical to the Nexus table's Time
- *   Break (both were "chance to apply Slowness on hit"). It no longer applies any damage-over-time
- *   debuff at all - instead it tags the victim with a timed "anchored" flag and cancels the real
- *   NeoForge EntityTeleportEvent (covers Ender Pearl, Chorus Fruit, and Enderman teleportation)
- *   while that flag is active, which is literally "disable the target's ability to teleport for a
- *   short time", matching the enchantment's actual description instead of overlapping Time Break.
- *   It has no effect on a target with no teleport ability to begin with (most melee mobs), which is
- *   expected and correct for what the enchantment is supposed to do.
- * - Void Snipe / Ender Gaze: implemented via nudging the projectile right after it spawns
- *   (snap-to-impact-point / homing pull each tick) - written from memory against
- *   EntityJoinLevelEvent and EntityTickEvent, flagged like other newer events in this project.
- */
 public class VoidExtraEnchantmentHandler {
 
     private static final String ANCHOR_TAG = "nexus_enchanting_anchored_until";
@@ -59,7 +40,7 @@ public class VoidExtraEnchantmentHandler {
     @SubscribeEvent
     public void onDamageDealt(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer attacker)) return;
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || source.getDirectEntity() != attacker || event.getNewDamage() <= 0) return;
         LivingEntity victim = event.getEntity();
         ItemStack weapon = attacker.getMainHandItem();
 
@@ -115,7 +96,11 @@ public class VoidExtraEnchantmentHandler {
             double dz = (player.getRandom().nextDouble() - 0.5) * 10;
             Vec3 candidate = player.position().add(dx, 0, dz);
             AABB box = player.getBoundingBox().move(dx, 0, dz);
-            if (player.level().noCollision(player, box)) {
+            var landing = net.minecraft.core.BlockPos.containing(candidate);
+            var level = player.serverLevel();
+            if (level.hasChunkAt(landing) && level.getWorldBorder().isWithinBounds(landing)
+                    && level.getBlockState(landing.below()).isFaceSturdy(level, landing.below(), net.minecraft.core.Direction.UP)
+                    && level.noCollision(player, box)) {
                 event.setNewDamage(0);
                 player.teleportTo(candidate.x, candidate.y, candidate.z);
                 if (player.level() instanceof ServerLevel sl) {
@@ -126,74 +111,64 @@ public class VoidExtraEnchantmentHandler {
         }
     }
 
-    // ---------------------------------------------------------------- projectile enchants: Chorus Piercing, Void Snipe, Ender Gaze
-
-    /** Chorus Piercing: instead of the (private, not settable from outside) vanilla pierce-level
-     *  field, this cancels the projectile's own impact-on-entity handling so it keeps flying
-     *  through instead of stopping - same practical result via a different route. */
-    @SubscribeEvent
-    public void onProjectileImpact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
-        if (!(event.getProjectile() instanceof AbstractArrow arrow)) return;
-        if (!(arrow.getOwner() instanceof ServerPlayer owner)) return;
-        if (!(event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult)) return;
-        int lvl = ModEnchantments.levelOn(owner, ModEnchantments.CHORUS_PIERCING, owner.getMainHandItem());
-        if (lvl > 0) {
-            event.setCanceled(true);
-        }
-    }
-
     @SubscribeEvent
     public void onProjectileSpawn(EntityJoinLevelEvent event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)) return;
-        if (!(arrow.getOwner() instanceof ServerPlayer owner)) return;
-        ItemStack weapon = owner.getMainHandItem();
+        if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
+                || !(event.getEntity() instanceof AbstractArrow arrow)
+                || !(arrow.getOwner() instanceof ServerPlayer owner)
+                || ModEnchantments.levelOn(owner, ModEnchantments.VOID_SNIPE, arrow.getWeaponItem()) <= 0) return;
 
-        int snipeLvl = ModEnchantments.levelOn(owner, ModEnchantments.VOID_SNIPE, weapon);
-        if (snipeLvl > 0 && event.getLevel() instanceof ServerLevel serverLevel) {
-            Vec3 from = arrow.position();
-            Vec3 dir = arrow.getDeltaMovement().normalize();
-            net.minecraft.world.phys.HitResult hit = serverLevel.clip(new net.minecraft.world.level.ClipContext(
-                    from, from.add(dir.scale(100)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                    net.minecraft.world.level.ClipContext.Fluid.NONE, arrow));
-            if (hit != null && hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
-                arrow.setPos(hit.getLocation().x, hit.getLocation().y, hit.getLocation().z);
-            }
+        Vec3 from = arrow.position();
+        Vec3 direction = arrow.getDeltaMovement().normalize();
+        if (direction.lengthSqr() == 0) return;
+        Vec3 rangeEnd = from.add(direction.scale(100));
+        var block = level.clip(new net.minecraft.world.level.ClipContext(from, rangeEnd,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, arrow));
+        Vec3 blockEnd = block.getLocation();
+        var target = ProjectileUtil.getEntityHitResult(level, arrow, from, blockEnd,
+                new AABB(from, blockEnd).inflate(1.0), candidate -> candidate instanceof LivingEntity living
+                        && living.isAlive() && !living.isSpectator() && candidate != owner && candidate.isPickable());
+        if (target == null && block.getType() == HitResult.Type.MISS) return;
+
+        Vec3 impact = target == null ? blockEnd : target.getLocation();
+        double distance = from.distanceTo(impact);
+        if (distance > 0.3) {
+            Vec3 approach = from.add(direction.scale(distance - 0.3));
+            arrow.setPos(approach.x, approach.y, approach.z);
         }
+        for (int i = 0; i <= 8; i++) {
+            Vec3 trail = from.lerp(impact, i / 8.0);
+            level.sendParticles(ParticleTypes.END_ROD, trail.x, trail.y, trail.z, 3, 0.15, 0.15, 0.15, 0.02);
+        }
+        level.playSound(null, net.minecraft.core.BlockPos.containing(impact), SoundEvents.ENDERMAN_TELEPORT,
+                SoundSource.PLAYERS, 1.0F, 0.7F);
     }
 
-    @SubscribeEvent
-    public void onProjectileTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof AbstractArrow arrow)) return;
-        if (!(arrow.getOwner() instanceof ServerPlayer owner)) return;
-        int lvl = ModEnchantments.levelOn(owner, ModEnchantments.ENDER_GAZE, owner.getMainHandItem());
-        if (lvl <= 0) return;
+    public static void applyEnderGaze(AbstractArrow arrow) {
+        if (arrow.isRemoved() || arrow.getWeaponItem() == null || !arrow.getWeaponItem().isEnchanted()
+                || !(arrow.getOwner() instanceof ServerPlayer owner)) return;
+        int level = ModEnchantments.levelOn(owner, ModEnchantments.ENDER_GAZE, arrow.getWeaponItem());
+        if (level <= 0) return;
 
-        AABB box = arrow.getBoundingBox().inflate(8);
+        Vec3 movement = arrow.getDeltaMovement();
+        double speed = movement.length();
+        if (speed < 0.05) return;
+        Vec3 forward = movement.scale(1.0 / speed);
         LivingEntity nearest = null;
-        double best = Double.MAX_VALUE;
-        for (LivingEntity candidate : arrow.level().getEntitiesOfClass(LivingEntity.class, box)) {
-            if (candidate == owner) continue;
-            double d = candidate.distanceToSqr(arrow);
-            if (d < best) { best = d; nearest = candidate; }
+        double best = 64.0;
+        for (LivingEntity candidate : arrow.level().getEntitiesOfClass(LivingEntity.class, arrow.getBoundingBox().inflate(8))) {
+            if (candidate == owner || candidate.isSpectator() || !candidate.isAlive()
+                    || owner.isAlliedTo(candidate)) continue;
+            Vec3 offset = candidate.getBoundingBox().getCenter().subtract(arrow.position());
+            double distance = offset.lengthSqr();
+            if (distance < best && offset.dot(forward) > 0) {
+                best = distance;
+                nearest = candidate;
+            }
         }
         if (nearest != null) {
-            Vec3 toTarget = nearest.position().subtract(arrow.position()).normalize();
-            arrow.setDeltaMovement(arrow.getDeltaMovement().scale(0.9).add(toTarget.scale(0.15 * lvl)));
-        }
-    }
-
-    // ---------------------------------------------------------------- per-tick: Gravity Stability, Obsidian Shatter (break speed)
-
-    @SubscribeEvent
-    public void onPlayerTick(PlayerTickEvent.Pre event) {
-        ServerPlayer player = event.getEntity() instanceof ServerPlayer sp ? sp : null;
-        if (player == null) return;
-        int lvl = ModEnchantments.levelOnEquipment(player, ModEnchantments.GRAVITY_STABILITY);
-        if (lvl > 0 && player.hasEffect(MobEffects.LEVITATION)) {
-            var d = player.getDeltaMovement();
-            if (d.y > 0) {
-                player.setDeltaMovement(d.x, d.y * (1.0 - 0.15 * lvl), d.z);
-            }
+            Vec3 toTarget = nearest.getBoundingBox().getCenter().subtract(arrow.position()).normalize();
+            arrow.setDeltaMovement(forward.lerp(toTarget, Math.min(0.35, 0.12 * level)).normalize().scale(speed));
         }
     }
 
@@ -202,7 +177,7 @@ public class VoidExtraEnchantmentHandler {
         ItemStack tool = event.getEntity().getMainHandItem();
         int lvl = ModEnchantments.levelOn(event.getEntity(), ModEnchantments.OBSIDIAN_SHATTER, tool);
         if (lvl <= 0) return;
-        if (event.getState().getDestroySpeed(event.getEntity().level(), event.getEntity().blockPosition()) >= 50.0F) {
+        if (event.getState().getDestroySpeed(event.getEntity().level(), event.getPosition().orElseGet(event.getEntity()::blockPosition)) >= 50.0F) {
             event.setNewSpeed(event.getNewSpeed() * (1.0F + 0.5F * lvl));
         }
     }

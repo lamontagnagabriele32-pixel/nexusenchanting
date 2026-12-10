@@ -39,7 +39,7 @@ public class EnchantmentTestRunner {
         this.lookup = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
     }
 
-    public void runAllTests() {
+    public boolean runAllTests() {
         player.sendSystemMessage(Component.literal("§aStarting automated enchantment tests..."));
         results.clear();
 
@@ -48,6 +48,7 @@ public class EnchantmentTestRunner {
         testEventHandlers();
 
         printResults();
+        return results.stream().allMatch(TestResult::passed);
     }
 
     private void testEnchantmentRegistration() {

@@ -130,6 +130,7 @@ public final class ModEnchantments {
 
     /** Looks up an enchantment level on a stack, resolving the Holder through the entity's registry access. */
     public static int levelOn(LivingEntity entity, ResourceKey<Enchantment> key, ItemStack stack) {
+        if (stack == null || !stack.isEnchanted()) return 0;
         HolderLookup.RegistryLookup<Enchantment> lookup =
                 entity.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
         Holder<Enchantment> holder = lookup.getOrThrow(key);
@@ -143,8 +144,10 @@ public final class ModEnchantments {
         Holder<Enchantment> holder = lookup.getOrThrow(key);
         int best = 0;
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
-            ItemStack stack = entity.getItemBySlot(slot);
-            best = Math.max(best, EnchantmentHelper.getItemEnchantmentLevel(holder, stack));
+            if (holder.value().matchingSlot(slot)) {
+                ItemStack stack = entity.getItemBySlot(slot);
+                best = Math.max(best, EnchantmentHelper.getItemEnchantmentLevel(holder, stack));
+            }
         }
         return best;
     }

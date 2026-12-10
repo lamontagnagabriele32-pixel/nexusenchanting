@@ -1,6 +1,7 @@
 package com.example.customenchants.client;
 
 import com.example.customenchants.CustomEnchantsMod;
+import com.example.customenchants.client.keybind.ModKeyBindings;
 import com.example.customenchants.enchantment.EnchantDescriptions;
 import com.example.customenchants.enchantment.EnchantUsageIcons;
 import net.minecraft.ChatFormatting;
@@ -53,6 +54,11 @@ public final class EnchantmentTooltipHandler {
 
             if (shiftDown) {
                 event.getToolTip().add(Component.literal("  " + description).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                var binding = ModKeyBindings.forEnchantment(key.location().getPath());
+                if (binding != null) {
+                    event.getToolTip().add(Component.translatable("tooltip.nexus_enchanting.activation_key",
+                            binding.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                }
             }
         }
 

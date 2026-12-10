@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "nexus_enchanting:block/beyond_enchanting_table_top",
-    "bottom": "nexus_enchanting:block/beyond_enchanting_table_bottom",
-    "side": "nexus_enchanting:block/beyond_enchanting_table_side"
-  }
-}

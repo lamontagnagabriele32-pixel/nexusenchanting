@@ -43,4 +43,10 @@ public final class CooldownStore {
     public static void clearEntity(UUID uuid) {
         COOLDOWNS.keySet().removeIf(k -> k.startsWith(uuid.toString()));
     }
+
+    public static long getRemainingCooldown(LivingEntity entity, String mechanic, long currentGameTime) {
+        Long expiry = COOLDOWNS.get(keyFor(entity.getUUID(), mechanic));
+        if (expiry == null) return 0;
+        return Math.max(0, expiry - currentGameTime);
+    }
 }
